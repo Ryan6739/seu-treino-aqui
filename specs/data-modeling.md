@@ -190,7 +190,7 @@ Nada no banco impede um `UPDATE usuario SET tipo = ...`. A regra "não pode ser 
 **Correção proposta:** tornar a restrição `DEFERRABLE INITIALLY DEFERRED`.
 
 ### A5 — Valores negativos e textos vazios aceitos (média)
-Não há `CHECK` para `carga_kg ≥ 0`, `descanso_seg ≥ 0`, `ordem ≥ 1`, nem para `nome` e `repeticoes` não vazios. Hoje o `validacao.ts` só tem schemas de cadastro e login; os schemas de exercício ainda não existem (roadmap, fase 4). Quando existirem, precisam cobrir estes casos, e o banco deve ser a última barreira de qualquer forma.
+Não há `CHECK` para `carga_kg ≥ 0`, `descanso_seg ≥ 0`, `ordem ≥ 1`, nem para `nome` e `repeticoes` não vazios. Hoje o `validacao.ts` tem schemas de cadastro, de login e de dia da semana (`diaSemanaSchema`); os schemas de exercício ainda não existem (roadmap, fase 4). Quando existirem, precisam cobrir estes casos, e o banco deve ser a última barreira de qualquer forma.
 
 ### A6 — Índices faltando para chaves estrangeiras (média)
 O PostgreSQL não cria índice automaticamente nas colunas que referenciam outra tabela. Faltam índices em `vinculo.personal_id` (lista de alunos do personal, e cascata ao apagar um personal) e em `sessao.usuario_id` (cascata e encerramento de todas as sessões). A limpeza de `tentativa_login` e de sessões expiradas também precisa de índice por data.
