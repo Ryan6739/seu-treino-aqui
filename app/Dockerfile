@@ -12,7 +12,6 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/public ./public
 COPY --from=build /app/migracoes ./migracoes
 COPY --from=build /app/scripts ./scripts
 USER node

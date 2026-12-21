@@ -19,12 +19,12 @@
 
 **Meta:** definir o escopo e a arquitetura antes de codar.
 
-- [x] Casos de uso (UC01 a UC14) em `specs/use-cases.md`
+- [x] Casos de uso (UC01 a UC16) em `specs/use-cases.md`
 - [x] Arquitetura, modelo de dados e rotas em `specs/architecturem.md`
 - [x] Escolha de stack: Next.js + TypeScript, PostgreSQL, Docker
 - [x] Escolha de hospedagem gratuita: Render (site) + Neon (banco)
 - [x] Modelagem de dados (conceitual, lógica, física e integridade) em `specs/data-modeling.md`
-- [~] Definir o design visual (telas e fluxo) em `specs/design-uxui.md` (rascunho v3; pendências na seção 10)
+- [~] Definir o design visual (telas e fluxo) em `specs/design-uxui.md` (rascunho v3.4; pendências na seção 10)
 
 ---
 
@@ -228,3 +228,4 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-20 | Nova revisão de todos os documentos: esboço do Dockerfile alinhado ao real (sem `public`); status de design e modelagem atualizados |
 | 2026-12-20 | Modelagem de dados (`data-modeling.md`); repositório no GitHub criado e projeto enviado; nova revisão cruzada dos documentos (alinhamento de versões, capacidade e checagem de uso mensal) |
 | 2026-12-20 | Revisão cruzada dos documentos: UC15/UC16 incluídos na arquitetura e nas tarefas da fase 2; design visual marcado como em andamento; regra de usuário sem diferenciar maiúsculas incluída no UC01 |
+| 2026-12-21 | Revisão do roadmap: removido `COPY public` do Dockerfile (a pasta não existe); casos de uso ajustados para UC01 a UC16; versão do design corrigida para v3.4 |
