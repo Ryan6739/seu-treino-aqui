@@ -380,7 +380,7 @@ Para testes de integração, use um projeto de banco separado no Neon (ou um Pos
 |---|---|
 | **Desempenho** | Páginas comuns respondem em < 500 ms quando o site está acordado |
 | **Disponibilidade** | Plano gratuito: o site "dorme" após 15 min sem acesso e leva cerca de 1 min para acordar na primeira requisição. Aceito para o porte, mas precisa ser comunicado aos usuários |
-| **Capacidade** | ~1.000 personais e ~10.000 alunos; 1 GB por projeto no Neon é suficiente para o texto dos treinos (confirmar o limite atual) |
+| **Capacidade** | ~1.000 personais e ~10.000 alunos; 1 GB por projeto no Neon é suficiente para o texto dos treinos (confirmar o limite atual). O histórico de conclusões é o que mais cresce e pode passar desse limite em alguns anos (ver `data-modeling.md`, seção 8) |
 | **Segurança** | HTTPS; bcrypt; cookie HttpOnly; rate limit no login; zod em toda entrada; TLS no banco; headers de segurança em `next.config.ts`; escape automático do React |
 | **Privacidade (LGPD)** | Coletar o mínimo (usuário, senha, treino). Sem e-mail/CPF no MVP. Exclusão definitiva (UC14) |
 | **Acessibilidade** | Labels em formulários, contraste adequado, navegação por teclado |
@@ -429,7 +429,6 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/public ./public
 COPY --from=build /app/migracoes ./migracoes
 COPY --from=build /app/scripts ./scripts
 USER node
@@ -474,7 +473,7 @@ Pontos da imagem:
 | IDOR (acesso a dados de outro usuário) | Alto | Checagem de dono em toda ação e página (seção 5); testes de autorização |
 | Força bruta no login | Médio | Rate limit por usuário+IP; senha mínima de 8 |
 | Código de convite vazado | Médio | Regeneração (UC05); 8 caracteres aleatórios |
-| Perda de dados no banco | Alto | Histórico do Neon + exportação periódica externa (seção 11) |
+| Perda de dados no banco | Alto | Histórico do Neon + exportação diária externa (seção 11) |
 | Limite gratuito atingido | Médio | Monitorar uso no painel do Neon e do Render; sem cobrança automática |
 | Site "dormindo" | Baixo | Primeira requisição demora ~1 min; informar os usuários |
 | Mudança nos planos gratuitos | Médio | Arquitetura separa site e banco: trocar um não obriga a trocar o outro |

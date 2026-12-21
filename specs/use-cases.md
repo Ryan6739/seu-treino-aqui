@@ -155,7 +155,7 @@ marcando quando concluiu.
 ### UC13 — Desvincular do personal
 - **Ator:** Aluno
 - **Fluxo principal:**
-  1. No perfil, aluno clica em "Sair do personal".
+  1. No perfil, aluno clica em "Desvincular do Personal".
   2. Sistema pede confirmação.
   3. Vínculo, treinos e histórico de conclusões são apagados; aluno volta para a tela de vincular (UC10).
 
@@ -173,6 +173,8 @@ marcando quando concluiu.
 ---
 
 ## 5. Modelo de dados (rascunho)
+
+Resumo. O modelo completo (conceitual, lógico, físico, integridade e volume) está em `data-modeling.md`. O esquema real está em `app/migracoes/001_init.sql`.
 
 ```
 Usuario       (id, username, senha_hash, tipo[PERSONAL|ALUNO], criado_em)
