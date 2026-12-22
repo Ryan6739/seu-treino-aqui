@@ -517,3 +517,5 @@ Pontos da imagem:
 | ADR-13 | Driver `pg` | postgres.js | Biblioteca padrão e amplamente conhecida |
 | ADR-14 | Datas de conclusão calculadas pela aplicação em SP | `now()` do banco (UTC) | Evita marcar o dia errado perto da meia-noite |
 | ADR-15 | Docker para build e execução, com Render rodando a imagem | Build nativo do Render sem Docker | Mesmo ambiente em dev e produção; troca de host fica fácil |
+| ADR-16 | Tipo da conta imutável, e tipos de vínculo e conclusão validados por triggers no banco, além do zod | Validação só no código | Regras de tipo não podem depender só do código (achados A1 e A2 de `data-modeling.md`) |
+| ADR-17 | **Não adotado.** Reordenação de exercícios em 3 passos com valor temporário, dentro de transação | Restrição `UNIQUE` adiável (`DEFERRABLE`) | Funciona sem mudar a restrição do banco (achado A4 de `data-modeling.md`) |

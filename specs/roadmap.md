@@ -43,7 +43,7 @@
 - [ ] Construir a imagem Docker e rodar o container localmente
 - [x] Inicializar o repositório Git e criar o repositório no GitHub (`Ryan6739/seu-treino-aqui`)
 - [ ] Criar o banco no Neon e guardar a `DATABASE_URL` só no `.env` local
-- [ ] Após aprovação dos ADR-16 e ADR-17 (`data-modeling.md`, seção 11): aplicar as correções A1 a A6 no `001_init.sql`, antes da primeira aplicação
+- [x] Aplicar as correções A1, A2, A5 e A6 no `001_init.sql`, antes da primeira aplicação (ADR-16 aprovado; A4 não aplicada, pois o ADR-17 não foi aprovado)
 - [ ] Testar o esquema em PostgreSQL local: cada `CHECK`, `UNIQUE` e trigger com uma violação que deve falhar
 
 **Definição de pronto:** `docker compose up` sobe app e banco, a migração aplica sem erro e a página inicial responde.
@@ -92,7 +92,7 @@
 
 - [ ] Tela "Treino do aluno" (visão do personal) com os 7 dias da semana
 - [ ] Criar, editar, excluir exercícios de um dia
-- [ ] Reordenar exercícios em transação (depende da restrição adiável, A4, após aprovação do ADR-17)
+- [ ] Reordenar exercícios em transação, com trocas em 3 passos usando valor temporário (ADR-17 não aprovado; ver `data-modeling.md`, seção 11)
 - [ ] Validação: nome, séries e repetições obrigatórios; carga e descanso opcionais; os schemas zod cobrem os limites da modelagem (carga e descanso ≥ 0, ordem ≥ 1, textos não vazios; A5)
 - [ ] Histórico de conclusões do aluno (semana atual e anteriores)
 - [ ] Testes de autorização: personal não edita treino de aluno de outro personal (IDOR)
@@ -135,7 +135,7 @@
 **Meta:** garantir que o sistema é seguro antes de abrir para usuários reais.
 
 - [ ] Suíte de testes de autorização cobrindo todas as rotas da seção 5 da arquitetura
-- [ ] Testes de integração dos triggers de tipo e de imutabilidade (A1, A2), se os ADR-16 e ADR-17 forem aprovados
+- [ ] Testes de integração dos triggers de tipo e de imutabilidade (A1, A2)
 - [ ] Testes end-to-end (Playwright) dos fluxos principais: cadastro → vínculo → treino → conclusão
 - [ ] Revisão dos cabeçalhos de segurança e do cookie em produção
 - [ ] Revisão de logs: nenhuma senha ou token registrado
@@ -178,6 +178,7 @@
 Itens que já foram deixados para depois. Só entram depois da fase 9.
 
 - [ ] Recuperação de senha por e-mail
+- [ ] Login com Google (exige atualizar `use-cases.md` e registrar ADR antes do código)
 - [ ] Mensagens entre personal e aluno
 - [ ] Vídeos de exercícios, fotos e avaliação física
 - [ ] Aluno com mais de um personal
@@ -229,3 +230,4 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-20 | Modelagem de dados (`data-modeling.md`); repositório no GitHub criado e projeto enviado; nova revisão cruzada dos documentos (alinhamento de versões, capacidade e checagem de uso mensal) |
 | 2026-12-20 | Revisão cruzada dos documentos: UC15/UC16 incluídos na arquitetura e nas tarefas da fase 2; design visual marcado como em andamento; regra de usuário sem diferenciar maiúsculas incluída no UC01 |
 | 2026-12-21 | Revisão do roadmap: removido `COPY public` do Dockerfile (a pasta não existe); casos de uso ajustados para UC01 a UC16; versão do design corrigida para v3.4 |
+| 2026-12-21 | ADR-16 aprovado (triggers de tipo); ADR-17 não aprovado (reordenação em 3 passos); correções A1, A2, A5 e A6 aplicadas no `001_init.sql` |

@@ -158,8 +158,8 @@ Uma regra de negócio precisa de uma garantia. Quanto mais perto do banco, mais 
 | Excluir usuário apaga os dados ligados a ele | Cascatas de chave estrangeira | Banco (forte) |
 | Desvínculo apaga o histórico do aluno | Transação no serviço (ADR-9) | Aplicação (depende do código) |
 | Data de conclusão nunca vem do cliente | Serviço calcula em SP (ADR-6) | Aplicação |
-| Tipo da conta não pode mudar | **Só na aplicação** | Fraca (ver achado A1) |
-| `vinculo.aluno_id` é ALUNO e `personal_id` é PERSONAL | **Só na aplicação** | Fraca (ver achado A2) |
+| Tipo da conta não pode mudar | Trigger no banco (ADR-16) | Forte (achado A1, aplicado no 001) |
+| `vinculo.aluno_id` é ALUNO e `personal_id` é PERSONAL | Trigger no banco (ADR-16) | Forte (achado A2, aplicado no 001) |
 | Código inativo não vincula ninguém | **Só na aplicação** | Fraca (ver achado A3) |
 | Ordem de exercícios sem repetição no dia | `UNIQUE`, mas a troca de posição pode falhar (ver A4) | Banco, com problema |
 
@@ -188,6 +188,8 @@ Nada no banco impede um `UPDATE usuario SET tipo = ...`. A regra "não pode ser 
 `UNIQUE (vinculo_id, dia_semana, ordem)` não é adiável. Trocar `ordem` 1 e 2 com um único `UPDATE` pode violar a restrição no meio da operação, dependendo da ordem das linhas. O roadmap (fase 4) diz "reordenar em transação", e isso só funciona se a restrição for adiada até o commit.
 
 **Correção proposta:** tornar a restrição `DEFERRABLE INITIALLY DEFERRED`.
+
+**Decisão:** não aplicada, pois o ADR-17 não foi aprovado. A reordenação usa 3 passos com valor temporário dentro de uma transação. Testado com as checagens da A5.
 
 ### A5 — Valores negativos e textos vazios aceitos (média)
 Não há `CHECK` para `carga_kg ≥ 0`, `descanso_seg ≥ 0`, `ordem ≥ 1`, nem para `nome` e `repeticoes` não vazios. Hoje o `validacao.ts` tem schemas de cadastro, de login e de dia da semana (`diaSemanaSchema`); os schemas de exercício ainda não existem (roadmap, fase 4). Quando existirem, precisam cobrir estes casos, e o banco deve ser a última barreira de qualquer forma.
@@ -342,8 +344,8 @@ As propostas abaixo mudam o modelo. Pelo processo do roadmap, cada uma vira ADR 
 
 | Proposta | Rascunho de ADR |
 |---|---|
-| Tipo da conta imutável e tipos de vínculo e conclusão validados no banco | ADR-16: validar o tipo dos usuários com triggers, além do zod. Motivo: regras de tipo não podem depender só do código. |
-| Restrição de ordem adiável | ADR-17: `uq_exercicio_ordem` adiável, para permitir reordenar em transação. |
+| Tipo da conta imutável e tipos de vínculo e conclusão validados no banco | **Aprovado e aplicado no 001.** ADR-16: validar o tipo dos usuários com triggers, além do zod. Motivo: regras de tipo não podem depender só do código. |
+| Restrição de ordem adiável | **Não aprovado.** A reordenação usa 3 passos com valor temporário (A4 não aplicada). ADR-17: `uq_exercicio_ordem` adiável, para permitir reordenar em transação. |
 | Consulta de vínculo só com códigos ativos | Sem ADR: é correção de comportamento, já previsto em UC05. Entra como teste. |
 | Particionar `conclusao` por ano | Adiado. Só entra se o uso ultrapassar 60% do limite gratuito. |
 
@@ -355,3 +357,4 @@ As propostas abaixo mudam o modelo. Pelo processo do roadmap, cada uma vira ADR 
 |---|---|
 | 2026-12-20 | Versão inicial: modelos conceitual, lógico e físico; achados A1 a A7; proposta de correção não aplicada. |
 | 2026-12-20 | v2: revisão cruzada com os demais documentos. Correções: zod de exercício ainda não existe (fase 4); treino apagado por UC07/UC13 (não ADR-9); checagem de uso mensal (não semestral). |
+| 2026-12-21 | Decisões: ADR-16 aprovado e aplicado no 001 (A1, A2); A4 não aplicada, pois o ADR-17 não foi aprovado; A5 e A6 aplicadas no 001 |
