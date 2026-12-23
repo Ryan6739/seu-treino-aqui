@@ -458,9 +458,10 @@ Passo a passo detalhado, com o que conferir em cada etapa: `specs/deploy.md`. Os
 ## 11. Backup
 
 - **Não há mais histórico de restauração de terceiros.** O backup é responsabilidade do projeto.
-- **Exportação diária** com `pg_dump` (agendamento por cron na VM ou o backup agendado do Coolify), **guardada fora da VM**, em armazenamento privado. Ver roadmap, fase 9.
+- **Exportação diária** com o backup agendado do Coolify (`pg_dump`), às 03:00 de São Paulo, enviada para um bucket **privado** no **Cloudflare R2** (ADR-20), fora da VM e do Azure. O token do R2 só lê e grava nesse bucket.
 - **Retenção** de 14 exportações (equivale a 14 dias, pois a exportação é diária).
-- **Teste de restauração mensal**, em um banco de teste, nunca no de produção.
+- **Teste de restauração mensal** com `infra/testar-restauracao.sh`: restaura num PostgreSQL 16 descartável e confere tabelas, triggers e restrições. Nunca no banco de produção.
+- Passo a passo, checagem mensal e registro: `specs/operacao.md`. Incidentes: `specs/incidentes.md`.
 - **Backup manual antes de atualizar** o Coolify, o Ubuntu ou o PostgreSQL.
 
 ---
@@ -527,3 +528,4 @@ Passo a passo detalhado, com o que conferir em cada etapa: `specs/deploy.md`. Os
 | ADR-17 | Restrição `uq_exercicio_ordem` adiável (`DEFERRABLE INITIALLY DEFERRED`), e reordenação de exercícios em transação | Reordenação em 3 passos com valor temporário | Troca de ordem sem valor temporário no código e sem risco de violar a restrição no meio da operação (achado A4 de `data-modeling.md`) |
 | ADR-18 | O treino é salvo semana inteira de uma vez: `salvarTreino(alunoId, semana, versao)` troca os exercícios do vínculo numa transação, com `ordem` = posição na lista, e recusa se a versão mudou desde que a tela abriu | Uma ação por operação (`criarExercicio`, `editarExercicio`, `excluirExercicio`, `moverExercicio`) | O design (F4) edita em rascunho e salva tudo em "Salvar treino"; reordenar vira só mudar a posição, nunca toca outros dias nem alunos; a versão impede que uma aba apague o que outra salvou |
 | ADR-19 | Hospedagem na VM do Azure com Coolify: site e PostgreSQL em containers na mesma VM, com domínio da GoDaddy | Render + Neon (gratuitos, substituídos); Azure Database for PostgreSQL (custo mensal extra); VPS de outro provedor | A VM já está contratada; o site não dorme; o banco fica na rede interna, sem porta pública. Custo: administração, backup e segurança passam a ser responsabilidade do projeto (seções 10 a 12) |
+| ADR-20 | Backup diário pelo agendamento do Coolify, enviado para o Cloudflare R2 (compatível com S3), com retenção de 14 cópias | Azure Blob Storage com script e cron na VM; Backblaze B2 | O Coolify envia direto para armazenamento S3, sem script para manter; o R2 tem 10 GB grátis e não cobra para baixar (o teste de restauração mensal baixa o arquivo); fica fora do Azure, então uma falha na conta ou na região não leva o backup junto |

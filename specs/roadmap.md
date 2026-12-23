@@ -173,11 +173,11 @@ Passo a passo completo: [deploy.md](deploy.md).
 
 **Meta:** manter o sistema funcionando sem surpresas.
 
-- [ ] Exportação diária do banco (`pg_dump`) guardada fora da VM, com retenção de 14 dias
-- [ ] Teste de restauração mensal, em um projeto de teste
-- [ ] Checagem mensal: disco e custo da VM no Azure, e versões do Ubuntu, Coolify e PostgreSQL
-- [ ] Checklist de atualização de dependências (mensal) e de vulnerabilidades (`npm audit`)
-- [ ] Registro de incidentes simples em `specs/incidentes.md` (quando houver)
+- [~] Exportação diária do banco (`pg_dump`) guardada fora da VM, com retenção de 14 dias: Cloudflare R2 pelo backup agendado do Coolify (ADR-20); configurar depois do deploy (`specs/operacao.md`, seção 1)
+- [~] Teste de restauração mensal, em um projeto de teste: script `infra/testar-restauracao.sh` pronto (PostgreSQL 16 descartável no Docker); primeiro teste depois do primeiro backup
+- [~] Checagem mensal: disco e custo da VM no Azure, e versões do Ubuntu, Coolify e PostgreSQL: script `infra/checagem-mensal.sh` e roteiro em `specs/operacao.md`, seção 3
+- [x] Checklist de atualização de dependências (mensal) e de vulnerabilidades (`npm audit`): Dependabot mensal, auditoria em todo push e toda segunda no CI, roteiro em `specs/operacao.md`, seção 4
+- [x] Registro de incidentes simples em `specs/incidentes.md` (quando houver): arquivo criado com o modelo
 
 ---
 
@@ -250,3 +250,4 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-22 | Hospedagem trocada para a VM do Azure com Coolify (ADR-19): Render e Neon saem do plano; Fase 8 reescrita. Retirados da fase 1 os itens de criar o banco no Neon e de testar o esquema |
 | 2026-12-22 | Fase 7: testes do esquema, matriz de autorização por HTTP, Playwright (fluxos e acessibilidade), CSP e HSTS, logs estruturados sem dados sensíveis; aluno de outro personal agora recebe 404 de verdade. Faltam contraste (depende do visual) e teste em celular real |
 | 2026-12-22 | Fase 8 (parte do código): Dockerfile em Node 24 só com dependências de produção e checagem de saúde (`/api/saude`), CI no GitHub Actions, script de preparo da VM, teste de fumaça e `specs/deploy.md`. A parte da VM, Coolify e domínio depende de acesso do administrador |
+| 2026-12-22 | Fase 9 preparada: backup no Cloudflare R2 pelo Coolify (ADR-20), scripts de teste de restauração e de checagem mensal, Dependabot, auditoria semanal no CI, `specs/operacao.md` e `specs/incidentes.md`. Backup, restauração e checagem começam depois do deploy (fase 8) |

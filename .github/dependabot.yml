@@ -1,0 +1,21 @@
+# Atualizações de dependências uma vez por mês (roadmap, fase 9).
+# Cada pull request passa pelo CI antes de poder entrar na main.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # Correções e versões menores num pull request só; versões maiores vêm separadas
+      menores:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /app
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

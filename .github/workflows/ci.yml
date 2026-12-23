@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Toda segunda às 9h (São Paulo): pega vulnerabilidades novas e quebras de dependências mesmo sem commits
+  schedule:
+    - cron: "0 12 * * 1"
 
 permissions:
   contents: read
@@ -63,6 +66,18 @@ jobs:
           path: app/test-results
           retention-days: 7
 
+  auditoria:
+    name: Vulnerabilidades (npm audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Falha com vulnerabilidade alta ou crítica nas dependências que vão para produção
+      - run: npm audit --omit=dev --audit-level=high
+
   imagem:
     name: Imagem Docker
     runs-on: ubuntu-latest
@@ -76,7 +91,7 @@ jobs:
     name: Publicar no Coolify
     # Só na main, só depois de testes e imagem passarem
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [testes, imagem]
+    needs: [testes, auditoria, imagem]
     runs-on: ubuntu-latest
     # Este job não baixa o código, então não existe a pasta app
     defaults:
