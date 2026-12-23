@@ -1,6 +1,6 @@
 # Especificação de UX/UI — Ritmo
 
-Status: v5.3. Telas de aplicativo e identidade aplicadas no Figma; as telas de UC17 a UC19 (copiar dia, copiar semana e marcar exercícios) ainda não foram desenhadas (seção 13)
+Status: v5.3, design completo e aplicado no Figma (o que mudou está na seção 14). Telas de copiar treino e de marcar exercícios desenhadas na v5.3 (seção 11.3)
 Base: `use-cases.md`, `app/src/lib/validacao.ts`, `app/src/lib/datas.ts`, `app/src/lib/codigo.ts`, `app/migracoes/001_init.sql`.
 Estado atual do código: só existe a tela inicial placeholder ("Em construção.").
 Nome do app: **Ritmo** (seção 8.5). Estado no Figma: seção 11.
@@ -369,6 +369,14 @@ O quadro **Paleta de cores — modo Ritmo** mostra as 13 cores ligadas às vari�
 - **Ícones (Lucide):** 19 ícones de 24 px, cor ligada à variável `text`. Os links de voltar usam o ícone Voltar. Copiar, Compartilhar, Buscar e Mais ainda não aparecem nas telas: ficam para quando o Botão e o Campo ganharem espaço para ícone.
 
 ### 11.3 Telas
+
+Telas novas da v5.3 (fase 10), na fileira de celular em y = 11000 e de desktop em y = 12200:
+- **P3f Copiar dia (mobile):** folha sobre o treino do aluno, com a lista de dias em caixas de marcar, a nota de cada dia ("tem 1 exercício", "descanso") e o aviso de substituição. Botões Cancelar e Copiar.
+- **P3g Copiar semana de outro aluno (mobile):** folha com os alunos de origem em escolha única, e o aviso de que o treino atual será substituído. Botões Cancelar e Copiar semana.
+- **04f Meu treino — marcar exercícios (mobile):** progresso "1 de 3 exercícios feitos" acima da lista; botão "Marcar como feito" depois de cada exercício de hoje, e "✔ Feito (desfazer)" no exercício marcado. A tela rola, como a P4.
+- **D6b Copiar dia (desktop)** e **D6c Copiar semana de outro aluno (desktop):** as mesmas janelas, centralizadas sobre o treino do personal.
+
+As caixas e as bolinhas das janelas de copiar são desenhadas direto (sem componente), porque ainda não há componente de caixa de marcar. Se virar padrão, vira componente na página Componentes.
 Telas existentes, atualizadas na v4.0:
 - **Navegação inferior** trocada pelo componente em todas as telas de celular que tinham navegação; Vincular personal (07 e 08) ganhou a navegação do aluno sem personal.
 - **03 Cadastrar:** tipo em cartões primeiro, aviso, textos de ajuda e botão mostrar senha.
@@ -425,9 +433,7 @@ Precisam de mudança em `use-cases.md` antes de entrar.
 
 ## 13. Faltando no desenho
 
-Pendências de desenho:
-- **Copiar dia e copiar semana de outro aluno** (UC17, UC18; itens 8a e 8b do fluxo F4): janelas "Copiar [dia] para" e "Copiar a semana de outro aluno", e o aviso de substituição. Fluxo já implementado.
-- **Marcar exercício como feito** (UC19; item 1a do fluxo F5): botão "Marcar como feito" em cada exercício de hoje e o progresso "X de Y exercícios feitos". Fluxo já implementado.
+Nada falta. As telas de copiar treino (UC17, UC18) e de marcar exercícios (UC19) estão desenhadas na v5.3 (seção 11.3).
 
 Para quem continuar:
 - O estado **carregando** está desenhado em Meu treino (04d) e Meus alunos (P1d). As outras telas seguem o mesmo padrão com o componente Esqueleto de cartão; não é preciso desenhar uma por uma.
@@ -451,4 +457,5 @@ Para quem continuar:
 | v4.2 | Pendências da seção 13 feitas no Figma: Menu de ações, Avatar, barra de alterações no desktop, busca e carregando em Meus alunos, editar exercício, campo de código monoespaçado, excluir conta como tela própria, desktop do personal e do aluno atualizados. Decisões: tabela no desktop do personal, cartão próprio de Meu código no desktop, uma ação primária por lista |
 | v5.0 | Identidade visual definida: nome **Ritmo**, componente Logo (`ritmo.` com ponto lima) em todas as telas, títulos e números em Space Grotesk com corpo em Inter, paleta lima definitiva (modo "Proposta" renomeado para "Ritmo"). Design completo, sem pendências |
 | v5.1 | Limpeza no Figma: D9 estava na página Componentes e voltou para as telas; P4b estava em cima de telas desktop; removidas 9 variantes sem uso (Botão Secundário e Perigo Grande, Avatar Grande); títulos soltos ligados aos estilos, com estilo novo para título de desktop; setas "←" digitadas trocadas pelo ícone Voltar |
-| v5.2 | Copiar dia e copiar a semana de outro aluno (UC17, UC18) no fluxo F4; saem das ideias futuras (12.3). Implementado no código, ainda sem telas no Figma |
+| v5.2 | Copiar dia e copiar a semana de outro aluno (UC17, UC18) no fluxo F4; saem das ideias futuras (12.3). Implementado no código; telas desenhadas na v5.3 |
+| v5.3 | Marcar exercícios feitos durante o treino de hoje (UC19), no fluxo F5; não conclui o dia. Telas de UC17, UC18 e UC19 desenhadas no Figma (seção 11.3), versão salva "v5.3 — copiar treino e marcar exercícios" |
