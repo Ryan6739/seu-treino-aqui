@@ -46,10 +46,11 @@ confere() { # descrição, consulta, valor esperado
   local obtido; obtido="$(sql "$2")"
   if [ "$obtido" = "$3" ]; then echo "  ok    $1"; else echo "  FALHA $1 (esperado '$3', veio '$obtido')"; FALHAS=$((FALHAS + 1)); fi
 }
-for t in usuario codigo_convite vinculo exercicio conclusao sessao tentativa_login migracao; do
+for t in usuario codigo_convite vinculo exercicio conclusao sessao tentativa_login progresso_exercicio migracao; do
   confere "tabela $t" "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='$t'" 1
 done
 confere "migração 001 registrada" "SELECT count(*) FROM migracao WHERE nome LIKE '001%'" 1
+confere "migração 002 registrada" "SELECT count(*) FROM migracao WHERE nome LIKE '002%'" 1
 confere "triggers de tipo e imutabilidade (A1, A2)" \
   "SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_vinculo_tipo','trg_conclusao_tipo','trg_usuario_tipo')" 3
 confere "ordem dos exercícios adiável (A4)" \

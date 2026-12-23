@@ -1,6 +1,6 @@
 # Especificação de UX/UI — Ritmo
 
-Status: v5.3, design completo e aplicado no Figma (o que mudou está na seção 14)
+Status: v5.3. Telas de aplicativo e identidade aplicadas no Figma; as telas de UC17 a UC19 (copiar dia, copiar semana e marcar exercícios) ainda não foram desenhadas (seção 13)
 Base: `use-cases.md`, `app/src/lib/validacao.ts`, `app/src/lib/datas.ts`, `app/src/lib/codigo.ts`, `app/migracoes/001_init.sql`.
 Estado atual do código: só existe a tela inicial placeholder ("Em construção.").
 Nome do app: **Ritmo** (seção 8.5). Estado no Figma: seção 11.
@@ -425,7 +425,11 @@ Precisam de mudança em `use-cases.md` antes de entrar.
 
 ## 13. Faltando no desenho
 
-Nada falta: o design está completo (v5.0). Para quem continuar:
+Pendências de desenho:
+- **Copiar dia e copiar semana de outro aluno** (UC17, UC18; itens 8a e 8b do fluxo F4): janelas "Copiar [dia] para" e "Copiar a semana de outro aluno", e o aviso de substituição. Fluxo já implementado.
+- **Marcar exercício como feito** (UC19; item 1a do fluxo F5): botão "Marcar como feito" em cada exercício de hoje e o progresso "X de Y exercícios feitos". Fluxo já implementado.
+
+Para quem continuar:
 - O estado **carregando** está desenhado em Meu treino (04d) e Meus alunos (P1d). As outras telas seguem o mesmo padrão com o componente Esqueleto de cartão; não é preciso desenhar uma por uma.
 - Para mudar cores ou fontes no futuro, altere as variáveis do modo Ritmo e os estilos de texto: as telas acompanham.
 

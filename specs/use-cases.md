@@ -26,6 +26,8 @@ marcando quando concluiu.
 - Códigos de convite **não expiram**; o personal só troca o código quando quiser.
 - Datas e "dia de hoje" seguem o fuso de **São Paulo** (America/Sao_Paulo).
 - O usuário pode **excluir a própria conta** (UC14); a exclusão é definitiva.
+- O aluno pode **marcar os exercícios feitos** no dia de hoje (UC19). Marcar não conclui o dia: a conclusão continua sendo UC12.
+- O personal pode **copiar um dia** para outros dias e **copiar a semana** de outro aluno seu (UC17 e UC18). Nada é gravado até salvar o treino.
 
 ---
 
@@ -215,7 +217,7 @@ marcando quando concluiu.
 
 ## 5. Modelo de dados (rascunho)
 
-Resumo. O modelo completo (conceitual, lógico, físico, integridade e volume) está em `data-modeling.md`. O esquema real está em `app/migracoes/001_init.sql`.
+Resumo. O modelo completo (conceitual, lógico, físico, integridade e volume) está em `data-modeling.md`. O esquema real está em `app/migracoes/` (001 e 002).
 
 ```
 Usuario       (id, username, senha_hash, tipo[PERSONAL|ALUNO], criado_em)
@@ -224,6 +226,7 @@ Vinculo       (id, personal_id, aluno_id, criado_em)        -- aluno_id único
 Exercicio     (id, vinculo_id, dia_semana[1-7], ordem, nome, series,
                repeticoes, carga_kg?, descanso_seg?, observacao?)
 Conclusao     (id, aluno_id, data, criado_em)               -- (aluno_id, data) único
+ProgressoExercicio (aluno_id, data, dia_semana, ordem, nome, criado_em)  -- UC19; chave (aluno_id, data, dia_semana, ordem)
 ```
 
 ## 6. Mapa de telas
@@ -238,6 +241,8 @@ Ver a seção 8.1: é o mapa completo, com os estados de cada tela e os casos de
 - Pagamentos e planos.
 - Aluno com mais de um personal.
 - App mobile nativo (será web responsivo).
+
+A lista completa, com a ordem de prioridade, está na fase 10 do `roadmap.md`. Copiar treino (UC17, UC18) e marcar exercícios feitos (UC19) já saíram desta lista.
 
 ---
 

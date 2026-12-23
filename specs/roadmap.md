@@ -36,7 +36,7 @@
 - [x] Configuração: `output: 'standalone'`, cabeçalhos de segurança, aliases
 - [x] Migração inicial `migracoes/001_init.sql` com todas as tabelas
 - [x] Script `scripts/migrar.mjs` (migrações pendentes, transacional, com trava)
-- [x] Helpers testados: código de convite e datas em São Paulo (7 testes)
+- [x] Helpers testados: código de convite e datas em São Paulo (testes em `tests/unit`)
 - [x] `Dockerfile` (multi-stage) e `docker-compose.yml`
 - [x] Build de produção passa
 - [x] Subir o PostgreSQL local com `docker-compose` e aplicar a migração de verdade
@@ -62,8 +62,8 @@
 - [x] Logout (`sair()`) apagando a sessão e o cookie
 - [x] Sessão expirada (UC15): leva para Entrar com "Sua sessão expirou. Entre novamente." e volta para a tela de origem após entrar
 - [x] Proteção de rotas: `/personal/*` e `/aluno/*` por papel
-- [ ] Testes: cadastro duplicado, senha curta, senhas que não conferem, login errado, rate limit, acesso sem sessão, sessão expirada (`tests/integracao/acesso.test.ts`, escritos e ainda **não executados**: precisam do PostgreSQL local; os testes unitários passam)
-- [~] Job diário de limpeza: apagar `tentativa_login` com mais de 1 dia e sessões expiradas (`data-modeling.md`, seção 9). Script `npm run limpar` pronto; agendamento diário fica para a fase 8
+- [x] Testes: cadastro duplicado, senha curta, senhas que não conferem, login errado, rate limit, acesso sem sessão, sessão expirada (`tests/integracao/acesso.test.ts`, executados no PostgreSQL de teste)
+- [~] Job diário de limpeza: apagar `tentativa_login` com mais de 1 dia e sessões expiradas (`data-modeling.md`, seção 9). Script `npm run limpar` pronto; falta agendar no Coolify (tarefa de cron da aplicação), depois do primeiro deploy (fase 8)
 
 **Definição de pronto:** um visitante cria conta, entra, sai, e não consegue abrir a área do outro papel.
 
@@ -256,3 +256,4 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-22 | Fase 9 preparada: backup no Cloudflare R2 pelo Coolify (ADR-20), scripts de teste de restauração e de checagem mensal, Dependabot, auditoria semanal no CI, `specs/operacao.md` e `specs/incidentes.md`. Backup, restauração e checagem começam depois do deploy (fase 8) |
 | 2026-12-22 | Fase 10: copiar dia e copiar semana de outro aluno (UC17, UC18); item de banco pago marcado como fora de uso desde o ADR-19 |
 | 2026-12-23 | Fase 10: marcar exercícios feitos no treino de hoje (UC19), com migração 002 (`progresso_exercicio`); 12 testes de integração e 6 de ponta a ponta |
+| 2026-12-23 | Specs atualizadas para o estado real: fase 2 com testes executados; modelo de dados v3 (`progresso_exercicio`, ADR-21); arquitetura com ações, pastas reais e ADR-21; casos de uso com UC19 e o escopo; design v5.3 com as telas pendentes de UC17 a UC19 |

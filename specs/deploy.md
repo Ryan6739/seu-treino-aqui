@@ -123,4 +123,4 @@ Pronto quando os três passos acima passam (definição de pronto da fase 8).
 | SSH parou de responder | Seu IP mudou: atualize a regra da porta 22 no Azure |
 | Tela de erro para todos | Logs da aplicação (linhas JSON com `"nivel":"erro"`). Nunca aparecem senha, token ou dados do banco |
 
-Backup e rotina de operação: fase 9 do roadmap e `architecturem.md`, seção 11.
+Backup, teste de restauração e rotina mensal: [operacao.md](operacao.md). Arquitetura do backup: `architecturem.md`, seção 11 e ADR-20.

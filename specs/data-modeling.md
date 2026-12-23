@@ -1,9 +1,9 @@
 # Modelagem de dados — Personal & Alunos
 
-Status: rascunho v2
-Base: `use-cases.md` (o que o sistema faz), `architecturem.md` (seções 4, 5 e 7 e ADRs), `app/migracoes/001_init.sql` (implementação atual).
+Status: v3, em sincronia com o código (migrações `001_init.sql` e `002_progresso_exercicio.sql`)
+Base: `use-cases.md` (o que o sistema faz), `architecturem.md` (seções 4, 5 e 7 e ADRs), `app/migracoes/` (implementação atual).
 
-> Este documento é a visão de modelagem: conceitual, lógica e física, com a análise de integridade, desempenho, volume e retenção. Ele **não substitui** o `001_init.sql`, que é a fonte de verdade do esquema. Mudanças propostas aqui só entram no banco por migração, depois de registradas como ADR em `architecturem.md`.
+> Este documento é a visão de modelagem: conceitual, lógica e física, com a análise de integridade, desempenho, volume e retenção. Ele **não substitui** as migrações em `app/migracoes/`, que são a fonte de verdade do esquema. Mudanças propostas aqui só entram no banco por migração, depois de registradas como ADR em `architecturem.md`.
 
 ---
 
@@ -124,11 +124,23 @@ Não há referência ao vínculo: o desvínculo apaga as conclusões do aluno na
 
 Esta tabela não tem relação com outras. Ela existe só para o limite de tentativas (UC16).
 
+### 2.8 Progresso do exercício (UC19)
+
+| Atributo | Tipo lógico | Obrigatório | Domínio / regra |
+|---|---|---|---|
+| `aluno_id` | referência a usuário | sim | Aluno que marcou. Apagado junto com a conta. |
+| `data` | data | sim | Dia da marcação, definido pelo servidor (São Paulo). |
+| `dia_semana` | inteiro | sim | 1 (segunda) a 7 (domingo). |
+| `ordem` | inteiro | sim | Posição do exercício no dia (1 ou mais). |
+| `nome` | texto | sim | Nome do exercício no momento da marcação. Usado para validar a marcação na leitura. |
+
+A chave é `(aluno_id, data, dia_semana, ordem)`: um exercício marcado uma vez por dia. **Não há chave estrangeira para `exercicio`**, de propósito: salvar a semana apaga e recria os exercícios (ADR-18), e uma cascata apagaria todas as marcações. Em vez disso, a marcação só vale se o exercício na mesma posição ainda tiver o mesmo `nome` (ADR-21).
+
 ---
 
 ## 3. Modelo físico (estado atual)
 
-O esquema físico está em `app/migracoes/001_init.sql`. Resumo das restrições por tabela:
+O esquema físico está em `app/migracoes/` (001 e 002, aplicadas em ordem). Resumo das restrições por tabela:
 
 | Tabela | Chave primária | Únicas | Estrangeiras (ação ao apagar) | Checks |
 |---|---|---|---|---|
@@ -139,8 +151,9 @@ O esquema físico está em `app/migracoes/001_init.sql`. Resumo das restrições
 | `conclusao` | `id` | `(aluno_id, data)` | `aluno_id` → usuario (CASCADE) | — |
 | `sessao` | `id` | `token_hash` | `usuario_id` → usuario (CASCADE) | — |
 | `tentativa_login` | `id` | — | — | — |
+| `progresso_exercicio` (002) | `(aluno_id, data, dia_semana, ordem)` | — | `aluno_id` → usuario (CASCADE) | `dia_semana` 1..7; `ordem >= 1` |
 
-Índices não únicos: `ix_tentativa_chave (chave, criado_em)`.
+Índices não únicos: `ix_tentativa_chave (chave, criado_em)`, e os índices de chave estrangeira e de limpeza da migração 001 (A6).
 
 ---
 
@@ -156,7 +169,9 @@ Uma regra de negócio precisa de uma garantia. Quanto mais perto do banco, mais 
 | Uma conclusão por aluno e dia | `UNIQUE (aluno_id, data)` | Banco (forte) |
 | Dia da semana entre 1 e 7 | `CHECK` | Banco (forte) |
 | Excluir usuário apaga os dados ligados a ele | Cascatas de chave estrangeira | Banco (forte) |
-| Desvínculo apaga o histórico do aluno | Transação no serviço (ADR-9) | Aplicação (depende do código) |
+| Desvínculo apaga o histórico do aluno | Transação no serviço (ADR-9); inclui conclusões e marcações | Aplicação (depende do código) |
+| Uma marcação por exercício por dia | Chave primária de `progresso_exercicio` | Banco (forte) |
+| Marcação de exercício alterado deixa de valer | Validação na leitura (nome e posição, ADR-21) | Aplicação (de propósito, ver 2.8) |
 | Data de conclusão nunca vem do cliente | Serviço calcula em SP (ADR-6) | Aplicação |
 | Tipo da conta não pode mudar | Trigger no banco (ADR-16) | Forte (achado A1, aplicado no 001) |
 | `vinculo.aluno_id` é ALUNO e `personal_id` é PERSONAL | Trigger no banco (ADR-16) | Forte (achado A2, aplicado no 001) |
@@ -166,6 +181,8 @@ Uma regra de negócio precisa de uma garantia. Quanto mais perto do banco, mais 
 ---
 
 ## 5. Achados da revisão
+
+**Estado:** A1, A2, A4, A5 e A6 aplicados no 001. A3 corrigido no código e coberto por teste de regressão. A7 segue valendo até a primeira aplicação em produção.
 
 Revisão do `001_init.sql` contra as regras de `use-cases.md`. Os achados são ordenados por gravidade.
 
@@ -197,14 +214,14 @@ Não há `CHECK` para `carga_kg ≥ 0`, `descanso_seg ≥ 0`, `ordem ≥ 1`, nem
 ### A6 — Índices faltando para chaves estrangeiras (média)
 O PostgreSQL não cria índice automaticamente nas colunas que referenciam outra tabela. Faltam índices em `vinculo.personal_id` (lista de alunos do personal, e cascata ao apagar um personal) e em `sessao.usuario_id` (cascata e encerramento de todas as sessões). A limpeza de `tentativa_login` e de sessões expiradas também precisa de índice por data.
 
-### A7 — Migração 001 ainda não foi aplicada (informativo)
-Pelo roadmap (fase 1), a migração já foi aplicada no PostgreSQL local, mas ainda não no banco de produção (PostgreSQL no Coolify, na VM do Azure). Enquanto isso for verdade, as correções A1 a A6 podem ser feitas **dentro do 001**, sem migração nova. Depois da primeira aplicação, qualquer mudança vai em `002_*.sql`, e o `001` nunca mais é editado.
+### A7 — Migração ainda não aplicada em produção (informativo)
+As migrações 001 e 002 foram aplicadas no PostgreSQL local e nos testes, mas ainda não no banco de produção (PostgreSQL no Coolify, na VM do Azure, fase 8). Enquanto isso for verdade, as correções podem entrar **dentro do 001**. Depois da primeira aplicação em produção, qualquer mudança vai em uma migração nova (`003_*.sql`), e as antigas nunca mais são editadas.
 
 ---
 
-## 6. Proposta de correção (não aplicada)
+## 6. Proposta de correção (aplicada)
 
-SQL proposto para os achados A1 a A6. **Não foi aplicado.** Entra no `001_init.sql` enquanto a migração não tiver sido aplicada, ou em `002_*.sql` depois.
+SQL proposto para os achados A1 a A6. **Foi aplicado** no `001_init.sql`, com a mesma estrutura abaixo. O arquivo de migração é a versão final.
 
 ```sql
 -- A4: permite trocar a ordem de exercícios dentro de uma transação
@@ -284,6 +301,7 @@ Consultas principais, o índice que as atende e a observação:
 | Exercícios de um dia | UC08, UC11 | `(vinculo_id, dia_semana, ordem)` | Prefixo do índice único. |
 | Dias concluídos na semana | UC06, UC11, UC12 | `(aluno_id, data)` | Faixa de datas, usa o índice. |
 | Histórico do aluno | UC09 | `(aluno_id, data)` | Ordenado por data, sem ordenação extra. |
+| Marcações de exercícios de hoje | UC19 | Chave primária `(aluno_id, data, …)` | Faixa de uma data e um aluno. |
 | Tentativas recentes por chave | UC16 | `(chave, criado_em)` | — |
 | Limpeza de tentativas antigas | UC16 | `criado_em` (proposto) | Executada periodicamente. |
 | Limpeza de sessões expiradas | UC15 | `expira_em` (proposto) | Executada periodicamente. |
@@ -348,6 +366,7 @@ As propostas abaixo mudam o modelo. Pelo processo do roadmap, cada uma vira ADR 
 | Tipo da conta imutável e tipos de vínculo e conclusão validados no banco | **Aprovado e aplicado no 001.** ADR-16: validar o tipo dos usuários com triggers, além do zod. Motivo: regras de tipo não podem depender só do código. |
 | Restrição de ordem adiável | **Aprovado e aplicado no 001.** ADR-17: `uq_exercicio_ordem` adiável, para permitir reordenar em transação. |
 | Consulta de vínculo só com códigos ativos | Sem ADR: é correção de comportamento, já previsto em UC05. Entra como teste. |
+| Marcações de exercício sem chave estrangeira, validadas por nome e posição | **Aprovado e aplicado no 002.** ADR-21: a cascata apagaria o progresso a cada salvamento da semana (ADR-18). |
 | Particionar `conclusao` por ano | Adiado. Só entra se o uso ultrapassar 60% do limite gratuito. |
 
 ---
@@ -360,3 +379,4 @@ As propostas abaixo mudam o modelo. Pelo processo do roadmap, cada uma vira ADR 
 | 2026-12-20 | v2: revisão cruzada com os demais documentos. Correções: zod de exercício ainda não existe (fase 4); treino apagado por UC07/UC13 (não ADR-9); checagem de uso mensal (não semestral). |
 | 2026-12-21 | Decisões: ADR-16 aprovado e aplicado no 001 (A1, A2); A4 não aplicada, pois o ADR-17 não foi aprovado; A5 e A6 aplicadas no 001 |
 | 2026-12-22 | ADR-17 aprovado: A4 aplicada no 001 (`uq_exercicio_ordem` DEFERRABLE INITIALLY DEFERRED) |
+| 2026-12-23 | v3: tabela `progresso_exercicio` (002, UC19) nos modelos lógico e físico; ADR-21; estado dos achados atualizado (A1, A2, A4, A5 e A6 aplicados; A3 coberto por teste) |

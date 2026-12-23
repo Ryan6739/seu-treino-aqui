@@ -39,7 +39,7 @@ Um backup só vale se volta. Uma vez por mês, no seu computador (precisa do Doc
    ```bash
    bash infra/testar-restauracao.sh ~/Downloads/NOME-DO-ARQUIVO
    ```
-   O script sobe um PostgreSQL 16 **descartável**, restaura, confere as 8 tabelas, a migração registrada, os triggers (A1, A2), a ordem adiável (A4) e o índice de código ativo, e mostra as quantidades. No fim, o container é apagado.
+   O script sobe um PostgreSQL 16 **descartável**, restaura, confere as 9 tabelas, as migrações 001 e 002 registradas, os triggers (A1, A2), a ordem adiável (A4) e o índice de código ativo, e mostra as quantidades. No fim, o container é apagado.
 3. Resultado esperado: `RESULTADO: restauração ok`. Compare as quantidades com o que você espera da produção.
 4. **Apague o arquivo baixado** depois (ele tem dados pessoais e hashes de senha).
 5. Anote no registro (seção 6). Se falhar, abra um incidente (seção 5).

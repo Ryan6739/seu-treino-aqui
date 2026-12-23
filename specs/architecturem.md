@@ -101,8 +101,8 @@ Regras:
 | `auth` | Cadastro, login, logout, sessão, rate limit de login, sessão expirada | UC01, UC02, UC03, UC15, UC16 |
 | `codigo-convite` | Gerar e regenerar código do personal | UC04, UC05 |
 | `vinculo` | Vincular, desvincular, listar alunos | UC06, UC07, UC10, UC13 |
-| `treino` | Exercícios por dia da semana, edição, reordenação | UC08, UC11 |
-| `conclusao` | Marcar/desmarcar treino do dia; histórico | UC09, UC12 |
+| `treino` | Exercícios por dia da semana, edição, reordenação, copiar dia e copiar semana de outro aluno | UC08, UC11, UC17, UC18 |
+| `conclusao` | Concluir e desfazer o treino do dia; marcar exercícios feitos; histórico | UC09, UC12, UC19 |
 | `conta` | Excluir conta | UC14 |
 
 ---
@@ -116,6 +116,7 @@ erDiagram
     USUARIO ||--o| VINCULO : "aluno tem no máximo 1"
     VINCULO ||--o{ EXERCICIO : "contém"
     USUARIO ||--o{ CONCLUSAO : "aluno registra"
+    USUARIO ||--o{ PROGRESSO_EXERCICIO : "aluno marca (UC19)"
     USUARIO ||--o{ SESSAO : "tem"
 
     TENTATIVA_LOGIN {
@@ -170,79 +171,9 @@ erDiagram
     }
 ```
 
-### Definição SQL (migração `001_init.sql`)
+### Definição SQL
 
-```sql
-CREATE TABLE usuario (
-  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  username     TEXT NOT NULL,
-  senha_hash   TEXT NOT NULL,
-  tipo         TEXT NOT NULL CHECK (tipo IN ('PERSONAL','ALUNO')),
-  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
--- Usuário único, sem diferenciar maiúsculas de minúsculas
-CREATE UNIQUE INDEX uq_usuario_username ON usuario (lower(username));
-
-CREATE TABLE codigo_convite (
-  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  personal_id  BIGINT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-  codigo       TEXT NOT NULL UNIQUE,
-  ativo        BOOLEAN NOT NULL DEFAULT true,
-  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
--- Um único código ativo por personal
-CREATE UNIQUE INDEX uq_codigo_ativo ON codigo_convite (personal_id) WHERE ativo;
-
-CREATE TABLE vinculo (
-  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  personal_id  BIGINT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-  aluno_id     BIGINT NOT NULL UNIQUE REFERENCES usuario(id) ON DELETE CASCADE,
-  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE exercicio (
-  id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  vinculo_id     BIGINT NOT NULL REFERENCES vinculo(id) ON DELETE CASCADE,
-  dia_semana     SMALLINT NOT NULL CHECK (dia_semana BETWEEN 1 AND 7),
-  ordem          INT NOT NULL,
-  nome           TEXT NOT NULL,
-  series         INT NOT NULL CHECK (series > 0),
-  repeticoes     TEXT NOT NULL,            -- '12', '10-12', 'até a falha'
-  carga_kg       NUMERIC(6,2),
-  descanso_seg   INT,
-  observacao     TEXT,
-  UNIQUE (vinculo_id, dia_semana, ordem)
-);
-
-CREATE TABLE conclusao (
-  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  aluno_id     BIGINT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-  data         DATE NOT NULL,            -- dia civil em America/Sao_Paulo (calculado pela aplicação)
-  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (aluno_id, data)
-);
-
-CREATE TABLE sessao (
-  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  usuario_id   BIGINT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-  token_hash   TEXT NOT NULL UNIQUE,     -- SHA-256 do token do cookie
-  expira_em    TIMESTAMPTZ NOT NULL
-);
-
-CREATE TABLE tentativa_login (
-  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  chave        TEXT NOT NULL,            -- username + IP
-  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX ix_tentativa_chave ON tentativa_login (chave, criado_em);
-```
-
-Notas:
-- `exercicio` cai em cascata quando o `vinculo` é apagado (UC07, UC13).
-- `conclusao` não tem FK para `vinculo`: o serviço de desvínculo apaga as conclusões do aluno **na mesma transação** (ADR-9).
-- Excluir conta apaga o `usuario`; as cascatas removem código, vínculos, exercícios, conclusões e sessões. As conclusões dos alunos de um personal excluído são apagadas explicitamente na mesma transação (seção 7).
-- Datas de conclusão são o **dia civil de São Paulo**, calculado pela aplicação (`lib/datas.ts`). Não usar `now()` do banco para isso, porque ele está em UTC.
-- A conexão com o banco fica dentro da rede interna do Docker, na mesma VM, sem exposição à internet. Por isso usa `sslmode=disable`. Se o banco passar a ficar em outro servidor, a conexão precisa de TLS (`sslmode=require`).
+A fonte de verdade do esquema são os arquivos em `app/migracoes/`, aplicados em ordem: `001_init.sql` (tabelas, triggers, restrições e índices, com as correções A1 a A6 de `data-modeling.md`) e `002_progresso_exercicio.sql` (marcações de exercício, UC19). Não copiamos o SQL aqui, para não haver duas versões.
 
 ---
 
@@ -278,26 +209,28 @@ Server Actions do Next.js comparam o cabeçalho `Origin` com o host e recusam re
 |---|---|---|---|
 | Página | `/` | — | Redireciona conforme a sessão |
 | Página | `/cadastro` | Visitante | UC01 |
-| Página | `/login` | Visitante | UC02 |
-| Ação | `cadastrar()` | Visitante | UC01 — se PERSONAL, gera código |
-| Ação | `entrar()` | Visitante | UC02 |
-| Ação | `sair()` | Todos | UC03 |
+| Página | `/login` | Visitante | UC02, UC15, UC16 (mensagens de sessão expirada e conta excluída) |
+| Ação | `cadastrarAction`, `entrarAction`, `sairAction` | Visitante / todos | UC01, UC02, UC03 — em `app/src/app/acoes-acesso.ts` |
+| Página | `/personal/alunos` | Personal | UC06 — lista com "X de Y dias" e busca acima de 8 alunos |
 | Página | `/personal/codigo` | Personal | UC04 |
-| Ação | `regenerarCodigo()` | Personal | UC05 — transação |
-| Página | `/personal/alunos` | Personal | UC06 — inclui dias concluídos na semana |
-| Ação | `desvincularAluno(alunoId)` | Personal | UC07 — transação |
-| Página | `/personal/alunos/[alunoId]` | Personal | UC08, UC09 — grade dos 7 dias e histórico |
-| Ação | `salvarTreino(alunoId, semana, versao)` | Personal | UC08 — semana inteira em transação (ADR-18) |
-| Ação | `semanaParaCopiar(alunoId)` | Personal | UC18 — só lê a semana de outro aluno do mesmo personal; a cópia é gravada por `salvarTreino` (UC17 acontece só no navegador, no rascunho) |
+| Ação | `regenerarCodigoAction` | Personal | UC05 — transação |
+| Ação | `desvincularAlunoAction` | Personal | UC07 — transação |
+| Página | `/personal/alunos/[alunoId]` | Personal | UC08, UC17, UC18 — editor da semana (rascunho) |
+| Ação | `salvarTreinoAction` | Personal | UC08 — semana inteira em transação, com conferência de versão (ADR-18) |
+| Ação | `semanaParaCopiarAction` | Personal | UC18 — só lê a semana de outro aluno do mesmo personal; a gravação é `salvarTreinoAction`. UC17 acontece só no navegador |
 | Página | `/personal/alunos/[alunoId]/historico` | Personal | UC09 — semana atual e anteriores, 8 por vez |
 | Página | `/aluno/vincular` | Aluno | UC10 |
-| Ação | `vincularPersonal(codigo)` | Aluno | UC10 — pede confirmação e cria vínculo |
+| Ação | `consultarCodigoAction`, `vincularAction` | Aluno | UC10 — consulta o personal, pede confirmação, cria o vínculo |
 | Página | `/aluno/treino?dia=N` | Aluno | UC11 — padrão: hoje |
-| Ação | `concluirHoje()`, `desfazerHoje()` | Aluno | UC12 — data sempre do servidor |
-| Ação | `marcarExercicioAction(formData)` | Aluno | UC19 — marca ou desmarca um exercício de hoje; não conclui o dia |
-| Ação | `desvincularPersonal()` | Aluno | UC13 — transação |
+| Ação | `concluirHojeAction`, `desfazerHojeAction` | Aluno | UC12 — data sempre do servidor |
+| Ação | `marcarExercicioAction` | Aluno | UC19 — marca ou desmarca um exercício de hoje; não conclui o dia |
 | Página | `/perfil` | Ambos | UC03, UC13, UC14 |
-| Ação | `excluirConta(senha, confirmacao)` | Ambos | UC14 — exige senha e texto "EXCLUIR" |
+| Ação | `desvincularPersonalAction` | Aluno | UC13 — transação |
+| Página | `/perfil/excluir` | Ambos | UC14 |
+| Ação | `excluirContaAction` | Ambos | UC14 — exige senha e texto "EXCLUIR" |
+| API | `/api/saude` | — | Checagem de saúde para o Docker e o Coolify (fase 8) |
+
+As ações ficam no arquivo da área a que pertencem (`acoes.ts`), e cada uma confere a sessão antes de qualquer coisa. `app/tests/unit/acoes-protegidas.test.ts` falha se alguma esquecer essa checagem.
 
 ---
 
@@ -319,64 +252,71 @@ Server Actions do Next.js comparam o cabeçalho `Origin` com o host e recusam re
 
 ## 8. Estrutura de pastas
 
+Estrutura real do projeto (conferida em 23/12/2026):
+
 ```
+.github/
+├── workflows/ci.yml             # testes, auditoria, imagem Docker e publicação (fase 8 e 9)
+└── dependabot.yml               # atualizações mensais de dependências
+infra/
+├── preparar-vm.sh               # atualizações, SSH só por chave e swap na VM
+├── testar-restauracao.sh        # teste de restauração mensal (PostgreSQL descartável)
+└── checagem-mensal.sh           # checagem da VM (só leitura)
+specs/                           # documentação (esta pasta)
 app/
 ├── src/
-│   ├── app/                          # App Router
-│   │   ├── layout.tsx
-│   │   ├── page.tsx                  # redireciona conforme sessão
-│   │   ├── cadastro/page.tsx
-│   │   ├── login/page.tsx
-│   │   ├── personal/
-│   │   │   ├── layout.tsx            # exige PERSONAL
-│   │   │   ├── codigo/page.tsx
-│   │   │   └── alunos/
-│   │   │       ├── page.tsx
-│   │   │       └── [alunoId]/page.tsx
-│   │   ├── aluno/
-│   │   │   ├── layout.tsx            # exige ALUNO
-│   │   │   ├── vincular/page.tsx
-│   │   │   └── treino/page.tsx
-│   │   └── perfil/page.tsx
-│   ├── actions/                      # Server Actions (só orquestram)
-│   │   ├── auth.ts
-│   │   ├── codigo.ts
-│   │   ├── vinculo.ts
-│   │   ├── treino.ts
-│   │   ├── conclusao.ts
-│   │   └── conta.ts
-│   ├── server/
-│   │   ├── db/
-│   │   │   ├── pool.ts               # pg.Pool com DATABASE_URL (TLS)
-│   │   ├── sessao.ts                 # criar, validar, encerrar sessão
-│   │   ├── autorizacao.ts            # exigirUsuario, exigirPapel, exigirVinculo
-│   │   ├── repositorios/             # SQL: usuarios, codigos, vinculos, exercicios, conclusoes, sessoes
-│   │   └── servicos/                 # regras: auth, codigo, vinculo, treino, conclusao, conta
-│   ├── lib/
-│   │   ├── codigo.ts                 # gerador de código
-│   │   ├── datas.ts                  # hoje (SP), dia da semana, início da semana
-│   │   └── validacao.ts              # schemas zod
-│   └── components/                   # componentes visuais reutilizáveis
-├── tests/
-│   ├── unit/                         # datas, código, validação
-│   ├── integracao/                   # serviços contra um PostgreSQL de teste
-│   └── e2e/                          # Playwright (fluxos principais)
-├── next.config.ts                    # output: 'standalone', headers de segurança
+│   ├── app/                     # App Router: páginas e ações, por área
+│   │   ├── acoes-acesso.ts      # cadastrar, entrar, sair
+│   │   ├── api/saude/route.ts   # checagem de saúde
+│   │   ├── cadastro/, login/    # telas de acesso
+│   │   ├── perfil/              # Perfil, acoes.ts, excluir/ (zona de risco)
+│   │   ├── personal/            # layout exige PERSONAL; acoes.ts
+│   │   │   ├── alunos/(lista)/  # Meus alunos (route group: carregamento só aqui)
+│   │   │   ├── alunos/[alunoId]/# editor do treino, histórico, copiar-treino.tsx
+│   │   │   └── codigo/          # Meu código
+│   │   ├── aluno/               # layout exige ALUNO; acoes.ts
+│   │   │   ├── vincular/        # Vincular personal
+│   │   │   └── treino/          # Meu treino e botão Concluir
+│   │   └── componentes/         # componentes visuais reutilizáveis
+│   ├── lib/                     # regras puras, sem banco (testáveis)
+│   │   ├── codigo.ts            # gerar, normalizar e formatar o código
+│   │   ├── datas.ts             # hoje (SP), dia da semana, início e fim da semana
+│   │   ├── exercicio.ts         # validação, formatos e copiar dia
+│   │   ├── semana.ts            # "X de Y dias"
+│   │   ├── navegacao.ts         # caminho seguro para voltar depois do login
+│   │   └── validacao.ts         # schemas zod de cadastro e login
+│   ├── server/                  # só no servidor (server-only)
+│   │   ├── db/                  # pool e transações (emTransacao, ehDuplicado)
+│   │   ├── repositorios/        # SQL: acesso, codigos, conclusoes, exercicios, progresso, usuarios, vinculos
+│   │   ├── servicos/            # regras: auth, codigo, vinculo, treino, conclusao, conta
+│   │   ├── guardas.ts           # exigirSessao (sessão e tipo de conta)
+│   │   ├── log.ts               # logs em JSON, sem dados sensíveis
+│   │   └── sessao.ts            # token, hash e duração da sessão
+│   └── proxy.ts                 # guarda o caminho pedido (UC15)
 ├── migracoes/
-│   └── 001_init.sql                  # esquema inicial (PostgreSQL)
+│   ├── 001_init.sql             # esquema inicial, com as correções A1 a A6
+│   └── 002_progresso_exercicio.sql  # marcações de exercício (UC19)
 ├── scripts/
-│   └── migrar.mjs                    # aplica migrações pendentes (JS puro, sem compilar)
-├── Dockerfile                        # imagem de produção (multi-stage)
-├── docker-compose.yml                # desenvolvimento: app + PostgreSQL local
-├── .dockerignore                     # ignora node_modules, .env, .next
-├── .env.example                      # DATABASE_URL, NODE_ENV
-├── tsconfig.json
-└── package.json
+│   ├── migrar.mjs               # aplica migrações pendentes (com trava)
+│   └── limpar.mjs               # limpeza diária de sessões e tentativas
+├── tests/
+│   ├── unit/                    # regras puras e guarda das ações
+│   ├── integracao/              # serviços contra PostgreSQL de teste (inclui o esquema)
+│   ├── e2e/                     # Playwright: fluxos, autorização por HTTP, acessibilidade
+│   ├── fumaca/                  # teste contra o domínio publicado
+│   └── stubs/                   # substitutos de pacotes só-servidor nos testes
+├── next.config.ts               # output standalone, CSP, HSTS e cabeçalhos
+├── Dockerfile                   # imagem de produção (Node 24, 3 estágios)
+├── docker-compose.yml           # desenvolvimento local (portas só em 127.0.0.1)
+├── playwright.config.ts         # ponta a ponta
+├── playwright.fumaca.config.ts  # fumaça em produção
+├── vitest.config.mts            # unidade
+└── vitest.integracao.config.mts # integração
 ```
 
 Os caminhos `src/server/*` nunca são importados por Client Components (o `server-only` do Next garante isso em build).
 
-Para testes de integração, use um PostgreSQL local via Docker, ou um banco de teste separado na VM. O nome do banco de teste precisa conter `teste`, e ele nunca pode ser o de produção.
+Para testes de integração e ponta a ponta, use um banco separado com "teste" no nome (ou um PostgreSQL local). Os testes apagam as tabelas: nunca o banco de produção.
 
 ---
 
@@ -531,3 +471,4 @@ Passo a passo detalhado, com o que conferir em cada etapa: `specs/deploy.md`. Os
 | ADR-18 | O treino é salvo semana inteira de uma vez: `salvarTreino(alunoId, semana, versao)` troca os exercícios do vínculo numa transação, com `ordem` = posição na lista, e recusa se a versão mudou desde que a tela abriu | Uma ação por operação (`criarExercicio`, `editarExercicio`, `excluirExercicio`, `moverExercicio`) | O design (F4) edita em rascunho e salva tudo em "Salvar treino"; reordenar vira só mudar a posição, nunca toca outros dias nem alunos; a versão impede que uma aba apague o que outra salvou |
 | ADR-19 | Hospedagem na VM do Azure com Coolify: site e PostgreSQL em containers na mesma VM, com domínio da GoDaddy | Render + Neon (gratuitos, substituídos); Azure Database for PostgreSQL (custo mensal extra); VPS de outro provedor | A VM já está contratada; o site não dorme; o banco fica na rede interna, sem porta pública. Custo: administração, backup e segurança passam a ser responsabilidade do projeto (seções 10 a 12) |
 | ADR-20 | Backup diário pelo agendamento do Coolify, enviado para o Cloudflare R2 (compatível com S3), com retenção de 14 cópias | Azure Blob Storage com script e cron na VM; Backblaze B2 | O Coolify envia direto para armazenamento S3, sem script para manter; o R2 tem 10 GB grátis e não cobra para baixar (o teste de restauração mensal baixa o arquivo); fica fora do Azure, então uma falha na conta ou na região não leva o backup junto |
+| ADR-21 | Marcações de exercício (UC19) sem chave estrangeira para `exercicio`; a marcação só vale se o exercício na mesma posição ainda tem o mesmo nome | Cascata de chave estrangeira com `exercicio` | Salvar a semana apaga e recria os exercícios (ADR-18); com cascata, cada salvamento apagaria o progresso do dia. A validação na leitura mantém a marcação dos exercícios que não mudaram e descarta a dos que mudaram |
