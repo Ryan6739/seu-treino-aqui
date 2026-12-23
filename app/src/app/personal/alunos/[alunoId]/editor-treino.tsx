@@ -7,6 +7,7 @@ import {
   formatarCarga,
   formatarDescanso,
   formatarSeriesReps,
+  lerDescanso,
   lerFormulario,
   LIMITES,
   NOMES_DIAS,
@@ -277,7 +278,7 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
         ) : exercicios.length === 0 ? (
           <p className="descanso-vazio">Descanso</p>
         ) : (
-          <ol className="lista-exercicios">
+          <ol className="lista-exercicios lista-exercicios--linhas">
             {exercicios.map((e, i) => (
               <li key={`${dia}-${i}`} className="exercicio-editor">
                 <div className="exercicio-editor__topo">
@@ -412,12 +413,12 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
               />
             </Campo>
 
-            <Campo id="ex-descanso" rotulo="Descanso (segundos)" erro={form.erros.descanso}>
+            <Campo id="ex-descanso" rotulo="Descanso" erro={form.erros.descanso}>
               <input
                 id="ex-descanso"
-                inputMode="numeric"
                 value={form.campos.descanso}
                 onChange={(ev) => mudarCampo("descanso", ev.target.value)}
+                placeholder="ex.: 1:30 ou 90 s"
               />
             </Campo>
             <div role="group" aria-label="Atalhos de descanso" className="atalhos">
@@ -426,8 +427,8 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
                   key={s}
                   type="button"
                   className="atalho"
-                  aria-pressed={form.campos.descanso === String(s)}
-                  onClick={() => mudarCampo("descanso", String(s))}
+                  aria-pressed={lerDescanso(form.campos.descanso) === s}
+                  onClick={() => mudarCampo("descanso", formatarDescanso(s) ?? "")}
                 >
                   {formatarDescanso(s)}
                 </button>

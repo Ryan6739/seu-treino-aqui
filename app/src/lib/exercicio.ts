@@ -21,7 +21,7 @@ export const MSG = {
   cargaNegativa: "A carga não pode ser negativa",
   cargaInvalida: "Informe a carga em kg, ex.: 12,5",
   descansoNegativo: "O descanso não pode ser negativo",
-  descansoInvalido: "Informe o descanso em segundos, ex.: 90",
+  descansoInvalido: "Informe o descanso, ex.: 90 s, 1:30 ou 2 min",
 } as const;
 
 const textoOpcional = (max: number) =>
@@ -95,6 +95,26 @@ function lerNumero(texto: string): number | null {
   return /^-?\d+(\.\d+)?$/.test(limpo) ? Number(limpo) : Number.NaN;
 }
 
+/**
+ * Descanso digitado. Aceita segundos ("90", "90 s"), minutos e segundos ("1:30", "1 min 30 s", "1min30s")
+ * e minutos ("2 min"). Vazio vira null; formato não reconhecido vira NaN (a validação mostra a mensagem).
+ * O banco continua guardando segundos.
+ */
+export function lerDescanso(texto: string): number | null {
+  const limpo = texto.trim().toLowerCase();
+  if (!limpo) return null;
+
+  const mmss = /^(\d+):([0-5]?\d)$/.exec(limpo);
+  if (mmss) return Number(mmss[1]) * 60 + Number(mmss[2]);
+
+  const composto = /^(?:(\d+)\s*min)?\s*(?:(\d+)\s*s)?$/.exec(limpo);
+  if (composto && (composto[1] !== undefined || composto[2] !== undefined)) {
+    return Number(composto[1] ?? 0) * 60 + Number(composto[2] ?? 0);
+  }
+
+  return lerNumero(limpo);
+}
+
 export type ResultadoFormulario =
   | { ok: true; exercicio: Exercicio }
   | { ok: false; campos: Partial<Record<keyof CamposExercicio, string>> };
@@ -107,7 +127,7 @@ export function lerFormulario(campos: CamposExercicio): ResultadoFormulario {
     series: series ?? Number.NaN,
     repeticoes: campos.repeticoes,
     cargaKg: lerNumero(campos.carga),
-    descansoSeg: lerNumero(campos.descanso),
+    descansoSeg: lerDescanso(campos.descanso),
     observacao: campos.observacao,
   });
   if (resultado.success) return { ok: true, exercicio: resultado.data };
@@ -136,7 +156,7 @@ export function paraCampos(e: Exercicio): CamposExercicio {
     series: String(e.series),
     repeticoes: e.repeticoes,
     carga: e.cargaKg === null ? "" : String(e.cargaKg).replace(".", ","),
-    descanso: e.descansoSeg === null ? "" : String(e.descansoSeg),
+    descanso: e.descansoSeg === null ? "" : (formatarDescanso(e.descansoSeg) ?? ""),
     observacao: e.observacao ?? "",
   };
 }

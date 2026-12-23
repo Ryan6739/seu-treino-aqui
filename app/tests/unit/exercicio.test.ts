@@ -53,11 +53,32 @@ describe("lerFormulario", () => {
     const r = lerFormulario({ ...valido, carga: "-5", descanso: "-10" });
     expect(r.ok ? null : r.campos).toEqual({ carga: "A carga não pode ser negativa", descanso: "O descanso não pode ser negativo" });
 
-    const texto = lerFormulario({ ...valido, carga: "doze", descanso: "1:30" });
+    const texto = lerFormulario({ ...valido, carga: "doze", descanso: "meio minuto" });
     expect(texto.ok ? null : texto.campos).toEqual({
       carga: "Informe a carga em kg, ex.: 12,5",
-      descanso: "Informe o descanso em segundos, ex.: 90",
+      descanso: "Informe o descanso, ex.: 90 s, 1:30 ou 2 min",
     });
+  });
+
+  it("aceita descanso em minutos e segundos e grava em segundos", () => {
+    const casos: [string, number][] = [
+      ["90", 90],
+      ["90 s", 90],
+      ["1:30", 90],
+      ["1 min 30 s", 90],
+      ["1min30s", 90],
+      ["2 min", 120],
+      ["0:45", 45],
+    ];
+    for (const [texto, segundos] of casos) {
+      const r = lerFormulario({ ...valido, descanso: texto });
+      expect(r.ok && r.exercicio.descansoSeg, texto).toBe(segundos);
+    }
+  });
+
+  it("recusa descanso com segundos fora de 0 a 59 no formato m:ss", () => {
+    const r = lerFormulario({ ...valido, descanso: "1:75" });
+    expect(r.ok ? null : r.campos.descanso).toBe("Informe o descanso, ex.: 90 s, 1:30 ou 2 min");
   });
 
   it("respeita os limites do banco: carga com até 2 casas e até 9999,99", () => {
