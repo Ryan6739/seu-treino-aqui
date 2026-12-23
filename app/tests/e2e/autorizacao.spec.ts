@@ -99,7 +99,7 @@ test("os dois tipos abrem o Perfil", async ({ request }) => {
       const r = await pedir(request, rota, conta.token);
       expect(r.status, `${conta.username} ${rota}`).toBe(200);
     }
-    expect((await pedir(request, "/perfil", conta.token)).corpo).toContain(`<strong>${conta.username}</strong>`);
+    expect((await pedir(request, "/perfil", conta.token)).corpo).toContain(`perfil-cabecalho__nome">${conta.username}</p>`);
   }
 });
 
@@ -122,7 +122,7 @@ test("IDOR: personal não vê aluno sem vínculo nem ids inventados", async ({ r
 test("o dono do vínculo vê o treino e o histórico do aluno", async ({ request }) => {
   const treino = await pedir(request, `/personal/alunos/${ana.id}`, carlos.token);
   expect(treino.status).toBe(200);
-  expect(treino.corpo).toContain("<h1>Treino de ana.silva</h1>");
+  expect(treino.corpo).toContain(">ana.silva</h1>");
   const historico = await pedir(request, `/personal/alunos/${ana.id}/historico`, carlos.token);
   expect(historico.corpo).toContain("Histórico de ana.silva");
 });

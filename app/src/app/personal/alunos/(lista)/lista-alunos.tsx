@@ -40,15 +40,13 @@ export function ListaAlunos({ alunos }: { alunos: Aluno[] }) {
             <li key={aluno.id} className="cartao aluno-linha">
               <span className="avatar avatar--pequeno" aria-hidden="true">{aluno.username.charAt(0).toUpperCase()}</span>
               <div className="aluno-linha__info">
-                <strong className="aluno-linha__nome">{aluno.username}</strong>
-                {aluno.diasComTreino > 0 ? (
+                <Link href={`/personal/alunos/${aluno.id}`} className="aluno-linha__nome">{aluno.username}</Link>
+                {aluno.diasComTreino > 0 && (
                   <progress
                     value={progressoSemana(aluno.concluidos, aluno.diasComTreino)}
                     max={1}
                     aria-label={`Semana de ${aluno.username}`}
                   />
-                ) : (
-                  <span className="texto-secundario">Sem treino montado</span>
                 )}
               </div>
               <span className="aluno-linha__resumo">{resumoSemana(aluno.concluidos, aluno.diasComTreino)}</span>

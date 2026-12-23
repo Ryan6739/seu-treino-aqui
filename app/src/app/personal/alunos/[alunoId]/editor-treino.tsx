@@ -108,7 +108,11 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
   }, [aviso]);
 
   useEffect(() => {
-    if (form && !dialogo.current?.open) dialogo.current?.showModal();
+    if (form && !dialogo.current?.open) {
+      dialogo.current?.showModal();
+      // O foco vai para o Nome ao abrir (e não para o botão Voltar, que vem antes no formulário)
+      campoNome.current?.focus();
+    }
     if (!form && dialogo.current?.open) dialogo.current.close();
   }, [form]);
 

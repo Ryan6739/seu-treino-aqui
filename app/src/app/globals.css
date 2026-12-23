@@ -1306,3 +1306,9 @@ progress::-moz-progress-bar {
 .historico-dia__nome {
   color: var(--text);
 }
+
+/* Nome do aluno na lista é um link para o treino: mesma aparência de texto */
+a.aluno-linha__nome {
+  color: inherit;
+  text-decoration: none;
+}

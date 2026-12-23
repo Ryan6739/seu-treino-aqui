@@ -27,7 +27,7 @@ test("personal monta o treino, aluno vincula, conclui e desfaz", async ({ browse
   await expect(personal.getByText("Nenhum aluno ainda. Compartilhe seu código para começar.")).toBeVisible();
 
   await personal.getByRole("link", { name: "Meu código" }).click();
-  const codigo = (await personal.locator("code").innerText()).trim();
+  const codigo = (await personal.locator(".codigo-convite").innerText()).trim();
   expect(codigo).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
 
   // --- Aluno se cadastra e cai em Vincular personal ---
@@ -37,7 +37,7 @@ test("personal monta o treino, aluno vincula, conclui e desfaz", async ({ browse
   await expect(aluno).toHaveURL(/\/aluno\/vincular$/);
 
   // Digita em minúsculas e sem hífen: o campo formata sozinho
-  const campo = aluno.getByLabel("Código do personal");
+  const campo = aluno.getByLabel("Código de convite");
   await campo.pressSequentially(codigo.replace("-", "").toLowerCase());
   await expect(campo).toHaveValue(codigo);
   await aluno.getByRole("button", { name: "Continuar" }).click();
@@ -50,8 +50,8 @@ test("personal monta o treino, aluno vincula, conclui e desfaz", async ({ browse
   await personal.getByRole("link", { name: "Meus alunos" }).click();
   await expect(personal.getByText("ana.silva", { exact: true })).toBeVisible();
   await expect(personal.getByText("Sem treino montado")).toBeVisible();
-  await personal.getByRole("link", { name: "Abrir treino" }).click();
-  await expect(personal.getByRole("heading", { name: "Treino de ana.silva" })).toBeVisible();
+  await personal.getByRole("link", { name: "ana.silva", exact: true }).click();
+  await expect(personal.getByRole("heading", { name: "ana.silva", exact: true })).toBeVisible();
 
   // O editor abre no dia de hoje
   await personal.getByRole("button", { name: "Adicionar exercício" }).click();
@@ -85,7 +85,7 @@ test("personal monta o treino, aluno vincula, conclui e desfaz", async ({ browse
 
   // --- Aluno vê o treino de hoje e conclui ---
   await aluno.reload();
-  await expect(aluno.getByRole("heading", { name: /\(hoje\)/ })).toBeVisible();
+  await expect(aluno.getByText("Treino de hoje")).toBeVisible();
   await expect(aluno.getByRole("heading", { name: "Supino reto" })).toBeVisible();
   await expect(aluno.getByText("Carga 12,5 kg")).toBeVisible();
   await expect(aluno.getByText("Esta semana: 0 de 1 dia")).toBeVisible();
@@ -143,18 +143,18 @@ test("aluno desvincula pelo Perfil e volta para Vincular personal", async ({ bro
   const personal = await ctxPersonal.newPage();
   await cadastrar(personal, "carlos.lima", "personal");
   await personal.goto("/personal/codigo");
-  const codigo = (await personal.locator("code").innerText()).trim();
+  const codigo = (await personal.locator(".codigo-convite").innerText()).trim();
 
   const ctxAluno = await browser.newContext();
   const aluno = await ctxAluno.newPage();
   await cadastrar(aluno, "ana.silva", "aluno");
-  await aluno.getByLabel("Código do personal").fill(codigo);
+  await aluno.getByLabel("Código de convite").fill(codigo);
   await aluno.getByRole("button", { name: "Continuar" }).click();
   await aluno.getByRole("button", { name: "Vincular", exact: true }).click();
   await expect(aluno).toHaveURL(/\/aluno\/treino$/);
 
   await aluno.getByRole("link", { name: "Perfil" }).click();
-  await expect(aluno.getByRole("heading", { name: "Seu personal: carlos.lima" })).toBeVisible();
+  await expect(aluno.getByText("Personal: carlos.lima")).toBeVisible();
   await aluno.getByRole("button", { name: "Desvincular do Personal" }).click();
   const confirmacao = aluno.getByRole("dialog");
   await expect(confirmacao.getByText("Seus treinos e seu histórico serão apagados.", { exact: false })).toBeVisible();
