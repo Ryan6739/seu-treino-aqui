@@ -12,11 +12,11 @@ export default async function PaginaExcluirConta() {
       : "Seus treinos e conclusões serão apagados.";
 
   return (
-    <main>
-      <h1>Excluir minha conta</h1>
-      <section role="note">
-        <p>{aviso}</p>
-        <p>Não há como recuperar a conta depois.</p>
+    <main className="pagina">
+      <h1 className="titulo-tela">Excluir minha conta</h1>
+      <section role="note" className="cartao zona-de-risco" style={{ marginTop: 16 }}>
+        <p className="texto-secundario">{aviso}</p>
+        <p className="texto-secundario">Não há como recuperar a conta depois.</p>
       </section>
       <FormularioExcluir />
     </main>

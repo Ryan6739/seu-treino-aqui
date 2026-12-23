@@ -19,7 +19,7 @@ export function FormularioExcluir() {
   const pronto = senha.length > 0 && confirmou(confirmacao);
 
   return (
-    <form action={acao}>
+    <form action={acao} className="formulario">
       <CampoSenha
         id="senha"
         name="senha"
@@ -31,7 +31,7 @@ export function FormularioExcluir() {
         required
       />
 
-      <div>
+      <div className="campo">
         <label htmlFor="confirmacao">Digite EXCLUIR para confirmar</label>
         <input
           id="confirmacao"
@@ -45,18 +45,18 @@ export function FormularioExcluir() {
           aria-describedby="confirmacao-ajuda"
           required
         />
-        {campos.confirmacao && <p role="alert">{campos.confirmacao}</p>}
+        {campos.confirmacao && <p role="alert" className="erro">{campos.confirmacao}</p>}
       </div>
 
-      {estado?.erro && !campos.senha && !campos.confirmacao && <p role="alert">{estado.erro}</p>}
+      {estado?.erro && !campos.senha && !campos.confirmacao && <p role="alert" className="erro">{estado.erro}</p>}
 
-      <Link href="/perfil">Cancelar</Link>{" "}
-      <button type="submit" disabled={!pronto || enviando} data-perigo="">
+      {!pronto && (
+        <p id="confirmacao-ajuda" className="texto-ajuda">Para habilitar o botão, informe sua senha e digite EXCLUIR.</p>
+      )}
+      <button type="submit" className="botao botao--perigo" disabled={!pronto || enviando} data-perigo="">
         {enviando ? "Excluindo..." : "Excluir minha conta"}
       </button>
-      {!pronto && (
-        <p id="confirmacao-ajuda">Para habilitar o botão, informe sua senha e digite EXCLUIR.</p>
-      )}
+      <Link href="/perfil" className="botao botao--secundario">Cancelar</Link>
     </form>
   );
 }

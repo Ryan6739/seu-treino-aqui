@@ -49,12 +49,12 @@ export function FormularioVincular() {
 
   if (personal) {
     return (
-      <section aria-labelledby="titulo-confirmar">
-        <h2 id="titulo-confirmar">Vincular a {personal}?</h2>
-        <button type="button" onClick={vincular} disabled={enviando}>
+      <section aria-labelledby="titulo-confirmar" className="formulario">
+        <h2 id="titulo-confirmar" className="titulo-cartao">Vincular a {personal}?</h2>
+        <button type="button" onClick={vincular} disabled={enviando} className="botao botao--primario">
           {enviando ? "Vinculando..." : "Vincular"}
         </button>
-        <button type="button" onClick={naoEEsse} disabled={enviando}>
+        <button type="button" onClick={naoEEsse} disabled={enviando} className="botao botao--secundario">
           Não é esse
         </button>
       </section>
@@ -62,8 +62,9 @@ export function FormularioVincular() {
   }
 
   return (
-    <form onSubmit={continuar} noValidate>
-      <label htmlFor="codigo">Código do personal</label>
+    <form onSubmit={continuar} noValidate className="formulario">
+      <div className="campo">
+      <label htmlFor="codigo">Código de convite</label>
       <input
         ref={campo}
         id="codigo"
@@ -79,17 +80,19 @@ export function FormularioVincular() {
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
-        style={{ fontFamily: "ui-monospace, monospace" }}
+        className="campo-codigo"
         aria-invalid={mensagem ? true : undefined}
         aria-describedby={mensagem ? "codigo-erro" : undefined}
         autoFocus
       />
+      <p className="texto-ajuda">8 letras e números, como K7QM-4XB9. O hífen entra sozinho.</p>
       {mensagem && (
-        <p id="codigo-erro" role="alert">
+        <p id="codigo-erro" role="alert" className="erro">
           {mensagem}
         </p>
       )}
-      <button type="submit" disabled={!pronto || enviando}>
+      </div>
+      <button type="submit" className="botao botao--primario" disabled={!pronto || enviando}>
         {enviando ? "Conferindo..." : "Continuar"}
       </button>
     </form>

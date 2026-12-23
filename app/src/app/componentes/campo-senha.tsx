@@ -10,23 +10,23 @@ export function CampoSenha({ id, name, rotulo, erro, ...resto }: Props) {
   const idErro = `${id}-erro`;
 
   return (
-    <div>
+    <div className="campo campo-senha">
       <label htmlFor={id}>{rotulo}</label>
-      <div>
-        <input
-          id={id}
-          name={name}
-          type={visivel ? "text" : "password"}
-          autoComplete={resto.autoComplete ?? "current-password"}
-          aria-invalid={erro ? true : undefined}
-          aria-describedby={erro ? idErro : undefined}
-          {...resto}
-        />
-        <button type="button" onClick={() => setVisivel((v) => !v)} aria-pressed={visivel}>
-          {visivel ? "Ocultar" : "Mostrar"}
-        </button>
+      <div className="campo-senha__controle">
+      <input
+        id={id}
+        name={name}
+        type={visivel ? "text" : "password"}
+        autoComplete={resto.autoComplete ?? "current-password"}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={erro ? idErro : undefined}
+        {...resto}
+      />
+      <button type="button" onClick={() => setVisivel((v) => !v)} aria-pressed={visivel}>
+        {visivel ? "Ocultar" : "Mostrar"}
+      </button>
       </div>
-      {erro && <p id={idErro} role="alert">{erro}</p>}
+      {erro && <p id={idErro} role="alert" className="erro">{erro}</p>}
     </div>
   );
 }

@@ -25,8 +25,10 @@ export default async function PaginaLogin({ searchParams }: Props) {
         : undefined;
 
   return (
-    <main>
-      <h1>Entrar</h1>
+    <main className="pagina">
+      <h1 className="sr-only">Entrar</h1>
+      <p className="logo" aria-hidden="true">ritmo</p>
+      <p className="texto-secundario cabecalho-tela">Entre na sua conta</p>
       <FormularioLogin voltar={voltar} aviso={aviso} />
     </main>
   );
