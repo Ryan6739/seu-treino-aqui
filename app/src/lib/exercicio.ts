@@ -165,3 +165,21 @@ export function formatarDescanso(segundos: number | null): string | null {
 
 export const NOMES_DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"] as const;
 export const SIGLAS_DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] as const;
+
+/**
+ * UC17: copia os exercícios do dia de origem para os dias de destino (1 = segunda ... 7 = domingo),
+ * substituindo o que havia neles. Devolve uma semana nova; a original não é alterada.
+ * Origem vazia ou fora de 1..7 devolve a semana sem mudanças.
+ */
+export function copiarDia(semana: Semana, origem: number, destinos: number[]): Semana {
+  const exercicios = semana[origem - 1];
+  if (!exercicios || exercicios.length === 0) return semana;
+  const alvos = new Set(destinos.filter((d) => Number.isInteger(d) && d >= 1 && d <= 7 && d !== origem));
+  return semana.map((dia, i) => (alvos.has(i + 1) ? exercicios.map((e) => ({ ...e })) : dia));
+}
+
+/** Junta nomes de dias em português: "Quarta", "Quarta e Sexta", "Terça, Quarta e Sexta". */
+export function listarDias(dias: number[]): string {
+  const nomes = [...dias].sort((a, b) => a - b).map((d) => NOMES_DIAS[d - 1]);
+  return nomes.length <= 1 ? (nomes[0] ?? "") : `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`;
+}

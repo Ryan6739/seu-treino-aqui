@@ -1,6 +1,6 @@
 # Especificação de UX/UI — Ritmo
 
-Status: v5.1, design completo e aplicado no Figma (o que mudou está na seção 14)
+Status: v5.2, design completo e aplicado no Figma (o que mudou está na seção 14)
 Base: `use-cases.md`, `app/src/lib/validacao.ts`, `app/src/lib/datas.ts`, `app/src/lib/codigo.ts`, `app/migracoes/001_init.sql`.
 Estado atual do código: só existe a tela inicial placeholder ("Em construção.").
 Nome do app: **Ritmo** (seção 8.5). Estado no Figma: seção 11.
@@ -110,6 +110,8 @@ De cima para baixo:
 6. Editar: toque na linha abre o mesmo formulário preenchido.
 7. **[R4] Remover:** ação no menu da linha (⋯). Remove na hora e mostra "Exercício removido. **Desfazer**" por 6 segundos. Não usa modal, porque nada é apagado de verdade até salvar o treino.
 8. Reordenar: arrastar pela alça (⠿), com alternativa por botões ↑ ↓ para teclado e toque.
+8a. **[v5.2] Copiar dia (UC17):** botão "Copiar dia" no dia aberto (só se ele tiver exercícios). Abre "Copiar [dia] para" com os outros dias em caixas de marcar; dias que já têm exercícios mostram "(tem N exercícios)" e um aviso de que serão substituídos. Depois de copiar: mensagem curta "[dia] copiada para Quarta e Sexta." com **Desfazer**. Entra no rascunho, como as outras alterações.
+8b. **[v5.2] Copiar semana de outro aluno (UC18):** botão no resumo da semana, só quando o personal tem outro aluno com treino. Abre a lista desses alunos (escolha única). Se o aluno atual já tem treino: "O treino atual de [usuário] será substituído pela semana escolhida. Nada muda até você salvar o treino." Depois: "Semana de [usuário] copiada. Revise e salve o treino." com **Desfazer**.
 9. **[R4] Salvar o treino:**
    - As alterações valem para a semana toda: trocar de dia não perde o que foi feito.
    - Com alterações pendentes, aparece uma barra fixa no rodapé: "Alterações não salvas" + **Descartar** e **Salvar treino**. Os dias com alterações ganham um ponto no chip.
@@ -395,6 +397,7 @@ Telas novas, na fileira "v4.0 — telas novas":
 Nada. As decisões marcadas **[R4]** valem como padrão até alguém recusar.
 
 ### 12.2 Decidido
+- **[v5.2] Copiar treino** (UC17 e UC18, F4 itens 8a e 8b): a cópia substitui o destino e vai para o rascunho, com Desfazer; nada é gravado até "Salvar treino". Ainda não desenhado no Figma.
 - **Tema escuro único na primeira versão.** Academias costumam ser escuras, o que favorece o tema escuro para o aluno. O contraste da seção 9 vale para os dois modos do Figma.
 - **Modo claro fora da primeira versão.**
 - **Identidade visual (v5.0):** nome Ritmo, logo `ritmo.` (seção 8.5), Space Grotesk + Inter (seção 8.2), paleta lima no escuro como definitiva.
@@ -413,7 +416,6 @@ Nada. As decisões marcadas **[R4]** valem como padrão até alguém recusar.
 ### 12.3 Ideias para versões futuras (fora do escopo atual)
 Precisam de mudança em `use-cases.md` antes de entrar.
 - **Nome de exibição** além do nome de usuário (seção 2.2).
-- **Copiar treino de um dia para outro** e **copiar a semana de um aluno para outro**: é o que mais aceleraria o personal (princípio 2).
 - **Aviso ao aluno desvinculado**: hoje ele só cai em Vincular personal, sem saber o motivo. Exigiria guardar o motivo no banco.
 - **Marcar exercício por exercício** durante o treino (hoje só existe concluir o treino inteiro).
 - **Modo claro.**
@@ -444,3 +446,4 @@ Nada falta: o design está completo (v5.0). Para quem continuar:
 | v4.2 | Pendências da seção 13 feitas no Figma: Menu de ações, Avatar, barra de alterações no desktop, busca e carregando em Meus alunos, editar exercício, campo de código monoespaçado, excluir conta como tela própria, desktop do personal e do aluno atualizados. Decisões: tabela no desktop do personal, cartão próprio de Meu código no desktop, uma ação primária por lista |
 | v5.0 | Identidade visual definida: nome **Ritmo**, componente Logo (`ritmo.` com ponto lima) em todas as telas, títulos e números em Space Grotesk com corpo em Inter, paleta lima definitiva (modo "Proposta" renomeado para "Ritmo"). Design completo, sem pendências |
 | v5.1 | Limpeza no Figma: D9 estava na página Componentes e voltou para as telas; P4b estava em cima de telas desktop; removidas 9 variantes sem uso (Botão Secundário e Perigo Grande, Avatar Grande); títulos soltos ligados aos estilos, com estilo novo para título de desktop; setas "←" digitadas trocadas pelo ícone Voltar |
+| v5.2 | Copiar dia e copiar a semana de outro aluno (UC17, UC18) no fluxo F4; saem das ideias futuras (12.3). Implementado no código, ainda sem telas no Figma |

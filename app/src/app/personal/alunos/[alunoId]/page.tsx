@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { diaSemanaSchema } from "@/lib/validacao";
 import { exigirSessao } from "@/server/guardas";
 import { carregarTreino } from "@/server/servicos/treino";
+import { listarAlunos } from "@/server/servicos/vinculo";
 import { EditorTreino } from "./editor-treino";
 
 export const metadata = { title: "Treino do aluno · Ritmo" };
@@ -23,6 +24,10 @@ export default async function PaginaTreinoDoAluno({
   if (!treino) notFound();
 
   const diaPedido = diaSemanaSchema.safeParse(dia);
+  // UC18: outros alunos do mesmo personal com treino montado, para copiar a semana
+  const outrosAlunos = (await listarAlunos(personal.id))
+    .filter((a) => a.id !== treino.alunoId && a.diasComTreino > 0)
+    .map((a) => ({ id: a.id, username: a.username }));
 
   return (
     <main>
@@ -40,6 +45,7 @@ export default async function PaginaTreinoDoAluno({
         hoje={treino.hoje}
         diaInicial={diaPedido.success ? diaPedido.data : treino.hoje}
         diasConcluidos={treino.diasConcluidos}
+        outrosAlunos={outrosAlunos}
       />
     </main>
   );

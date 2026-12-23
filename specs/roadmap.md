@@ -185,12 +185,14 @@ Passo a passo completo: [deploy.md](deploy.md).
 
 Itens que já foram deixados para depois. Só entram depois da fase 9.
 
+- [x] Copiar o treino de um dia para outros dias (UC17) e a semana de um aluno para outro (UC18), no rascunho do editor, com Desfazer; testes de unidade e de ponta a ponta (`tests/e2e/copiar-treino.spec.ts`). Falta desenhar no Figma
+
 - [ ] Recuperação de senha por e-mail
 - [ ] Login com Google (exige atualizar `use-cases.md` e registrar ADR antes do código)
 - [ ] Mensagens entre personal e aluno
 - [ ] Vídeos de exercícios, fotos e avaliação física
 - [ ] Aluno com mais de um personal
-- [ ] Migração para um banco pago, se o uso crescer além do plano gratuito
+- [ ] ~~Migração para um banco pago, se o uso crescer além do plano gratuito~~ — não se aplica desde o ADR-19 (o banco roda na VM, sem plano gratuito); se o uso crescer, o que muda é o tamanho da VM ou do disco
 
 ---
 
@@ -251,3 +253,4 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-22 | Fase 7: testes do esquema, matriz de autorização por HTTP, Playwright (fluxos e acessibilidade), CSP e HSTS, logs estruturados sem dados sensíveis; aluno de outro personal agora recebe 404 de verdade. Faltam contraste (depende do visual) e teste em celular real |
 | 2026-12-22 | Fase 8 (parte do código): Dockerfile em Node 24 só com dependências de produção e checagem de saúde (`/api/saude`), CI no GitHub Actions, script de preparo da VM, teste de fumaça e `specs/deploy.md`. A parte da VM, Coolify e domínio depende de acesso do administrador |
 | 2026-12-22 | Fase 9 preparada: backup no Cloudflare R2 pelo Coolify (ADR-20), scripts de teste de restauração e de checagem mensal, Dependabot, auditoria semanal no CI, `specs/operacao.md` e `specs/incidentes.md`. Backup, restauração e checagem começam depois do deploy (fase 8) |
+| 2026-12-22 | Fase 10: copiar dia e copiar semana de outro aluno (UC17, UC18); item de banco pago marcado como fora de uso desde o ADR-19 |

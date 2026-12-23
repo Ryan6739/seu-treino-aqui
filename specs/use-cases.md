@@ -114,6 +114,32 @@ marcando quando concluiu.
   1. Dentro do aluno, personal vê quais dias da semana atual foram marcados como concluídos.
   2. Pode ver as semanas anteriores (lista simples por data).
 
+### UC17 — Copiar o treino de um dia para outros dias
+- **Ator:** Personal
+- **Pré-condição:** aluno vinculado ao personal; o dia de origem tem pelo menos um exercício.
+- **Fluxo principal:**
+  1. No treino do aluno (UC08), personal abre o dia de origem e escolhe "Copiar dia".
+  2. Marca um ou mais dias de destino.
+  3. Os exercícios dos dias de destino são **substituídos** pelos do dia de origem, na mesma ordem.
+  4. A cópia entra no rascunho, como qualquer outra alteração, e só vale depois de "Salvar treino".
+- **Regras:**
+  - Dia de origem sem exercícios não pode ser copiado.
+  - Se algum destino já tinha exercícios, o sistema avisa que eles serão substituídos.
+  - Pode desfazer na hora ("Desfazer") ou descartar o rascunho inteiro.
+
+### UC18 — Copiar a semana de outro aluno
+- **Ator:** Personal
+- **Pré-condição:** o personal tem outro aluno vinculado com treino montado.
+- **Fluxo principal:**
+  1. No treino do aluno de destino (UC08), personal escolhe "Copiar semana de outro aluno".
+  2. Escolhe o aluno de origem entre os **seus** alunos que têm treino.
+  3. A semana inteira do aluno de destino é **substituída** pela do aluno de origem, no rascunho.
+  4. Personal ajusta o que quiser e salva com "Salvar treino".
+- **Regras:**
+  - Só alunos vinculados ao mesmo personal aparecem como origem (o servidor confere o dono, como em UC08).
+  - O treino do aluno de origem não muda; conclusões e histórico nunca são copiados.
+  - Se o aluno de destino já tinha exercícios, o sistema pede confirmação antes de substituir.
+
 ---
 
 ## 4. Casos de uso — Aluno
@@ -210,7 +236,7 @@ Detalhes de fluxo, estados e textos estão em `design-uxui.md`.
 |---|---|---|---|
 | Entrar / Cadastrar | Visitante | UC01, UC02, UC15, UC16 | normal, erro, carregando, bloqueio temporário |
 | Meus alunos | Personal | UC06, UC07 | normal, vazio, erro |
-| Treino do aluno | Personal | UC08, UC09 | normal, vazio, erro |
+| Treino do aluno | Personal | UC08, UC09, UC17, UC18 | normal, vazio, erro |
 | Meu código | Personal | UC04, UC05 | normal, erro |
 | Vincular personal | Aluno | UC10 | normal, código inválido, erro |
 | Meu treino | Aluno | UC11, UC12 | normal, descanso, sem personal, sem treino montado, erro |

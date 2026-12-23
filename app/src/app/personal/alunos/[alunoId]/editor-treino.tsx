@@ -18,6 +18,7 @@ import {
 } from "@/lib/exercicio";
 import { resumoSemana } from "@/lib/semana";
 import { salvarTreinoAction } from "../../acoes";
+import { CopiarDia, CopiarSemana } from "./copiar-treino";
 
 type Props = {
   alunoId: string;
@@ -27,6 +28,8 @@ type Props = {
   hoje: number;
   diaInicial: number;
   diasConcluidos: number[];
+  /** Outros alunos do mesmo personal com treino, para copiar a semana (UC18). */
+  outrosAlunos: { id: string; username: string }[];
 };
 
 type Formulario = { indice: number | null; campos: CamposExercicio; erros: Partial<Record<keyof CamposExercicio, string>> };
@@ -54,7 +57,16 @@ function lerRascunho(alunoId: string): Semana | null {
  * UC08 (design F4): a semana é editada como rascunho e vai para o servidor de uma vez em "Salvar treino".
  * Trocar de dia não perde nada; o rascunho fica guardado no navegador até salvar ou descartar.
  */
-export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, hoje, diaInicial, diasConcluidos }: Props) {
+export function EditorTreino({
+  alunoId,
+  username,
+  semanaInicial,
+  versaoInicial,
+  hoje,
+  diaInicial,
+  diasConcluidos,
+  outrosAlunos,
+}: Props) {
   const [original, setOriginal] = useState<Semana>(semanaInicial);
   const [semana, setSemana] = useState<Semana>(semanaInicial);
   const [versao, setVersao] = useState(versaoInicial);
@@ -173,6 +185,19 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
     });
   }
 
+  /** UC17/UC18: aplica uma cópia no rascunho, com Desfazer. */
+  function aplicarCopia(nova: Semana, mensagem: string) {
+    const anterior = semana;
+    setSemana(nova);
+    setAviso({
+      texto: mensagem,
+      desfazer: () => {
+        setSemana(anterior);
+        setAviso(null);
+      },
+    });
+  }
+
   function descartar() {
     setSemana(original);
     setErroSalvar(null);
@@ -229,7 +254,8 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
       <section aria-labelledby="titulo-semana">
         <h2 id="titulo-semana">Esta semana</h2>
         <p>{resumoSemana(diasConcluidos.length, diasComTreino)}</p>
-        <Link href={`/personal/alunos/${alunoId}/historico`}>Ver histórico</Link>
+        <Link href={`/personal/alunos/${alunoId}/historico`}>Ver histórico</Link>{" "}
+        <CopiarSemana username={username} outrosAlunos={outrosAlunos} semanaVazia={semanaVazia} onAplicar={aplicarCopia} />
       </section>
 
       <nav aria-label="Dias da semana">
@@ -289,6 +315,7 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
           </ol>
         )}
 
+        {exercicios.length > 0 && <CopiarDia semana={semana} dia={dia} onAplicar={aplicarCopia} />}
         <button type="button" onClick={abrirNovo}>
           Adicionar exercício
         </button>

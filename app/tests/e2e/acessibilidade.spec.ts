@@ -74,3 +74,22 @@ test("teclado: dá para montar um exercício só com o teclado", async ({ page, 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 });
+
+test("acessibilidade: janelas de copiar dia e copiar semana", async ({ page, context }) => {
+  const outro = await criarConta(`dani.${Date.now().toString(36)}`, "ALUNO");
+  await vincular(carlos.id, outro.id);
+  const { montarTreino } = await import("./ajuda");
+  await montarTreino(outro.id, { 1: ["Supino"] });
+  await montarTreino(ana.id, { 1: ["Remada"] });
+
+  await entrarComo(context, carlos);
+  await page.goto(`/personal/alunos/${ana.id}?dia=1`);
+  await page.getByRole("button", { name: "Copiar dia" }).click();
+  await page.getByRole("dialog", { name: "Copiar Segunda para" }).getByLabel(/Quarta/).check();
+  await semViolacoes(page);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Copiar semana de outro aluno" }).click();
+  await expect(page.getByRole("dialog", { name: "Copiar a semana de outro aluno" })).toBeVisible();
+  await semViolacoes(page);
+});

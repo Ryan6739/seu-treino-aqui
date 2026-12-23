@@ -288,6 +288,7 @@ Server Actions do Next.js comparam o cabeçalho `Origin` com o host e recusam re
 | Ação | `desvincularAluno(alunoId)` | Personal | UC07 — transação |
 | Página | `/personal/alunos/[alunoId]` | Personal | UC08, UC09 — grade dos 7 dias e histórico |
 | Ação | `salvarTreino(alunoId, semana, versao)` | Personal | UC08 — semana inteira em transação (ADR-18) |
+| Ação | `semanaParaCopiar(alunoId)` | Personal | UC18 — só lê a semana de outro aluno do mesmo personal; a cópia é gravada por `salvarTreino` (UC17 acontece só no navegador, no rascunho) |
 | Página | `/personal/alunos/[alunoId]/historico` | Personal | UC09 — semana atual e anteriores, 8 por vez |
 | Página | `/aluno/vincular` | Aluno | UC10 |
 | Ação | `vincularPersonal(codigo)` | Aluno | UC10 — pede confirmação e cria vínculo |

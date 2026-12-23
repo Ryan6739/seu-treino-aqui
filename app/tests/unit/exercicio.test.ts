@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CAMPOS_VAZIOS,
+  copiarDia,
+  listarDias,
   formatarCarga,
   formatarDescanso,
   formatarSeriesReps,
@@ -104,5 +106,41 @@ describe("formatos (design 10.2)", () => {
     expect(formatarDescanso(60)).toBe("1 min");
     expect(formatarDescanso(90)).toBe("1 min 30 s");
     expect(formatarDescanso(null)).toBeNull();
+  });
+});
+
+describe("copiarDia (UC17)", () => {
+  const ex = (nome: string) => ({ nome, series: 3, repeticoes: "10", cargaKg: null, descansoSeg: null, observacao: null });
+  const base = () => [[ex("Supino"), ex("Remada")], [ex("Corrida")], [], [], [], [], []];
+
+  it("substitui os dias de destino pelos exercícios da origem, na mesma ordem", () => {
+    const nova = copiarDia(base(), 1, [2, 3, 5]);
+    expect(nova[1].map((e) => e.nome)).toEqual(["Supino", "Remada"]);
+    expect(nova[2].map((e) => e.nome)).toEqual(["Supino", "Remada"]);
+    expect(nova[4].map((e) => e.nome)).toEqual(["Supino", "Remada"]);
+    expect(nova[3]).toEqual([]);
+  });
+
+  it("não altera a semana original e cria cópias independentes dos exercícios", () => {
+    const original = base();
+    const nova = copiarDia(original, 1, [3]);
+    expect(original[2]).toEqual([]);
+    nova[2][0].nome = "Mudado";
+    expect(nova[0][0].nome).toBe("Supino");
+  });
+
+  it("origem vazia, destino igual à origem ou dias inválidos não mudam nada", () => {
+    const original = base();
+    expect(copiarDia(original, 3, [1])).toBe(original);
+    expect(copiarDia(original, 1, [1, 0, 8, 2.5])).toEqual(original);
+  });
+});
+
+describe("listarDias", () => {
+  it("junta nomes como em português", () => {
+    expect(listarDias([3])).toBe("Quarta");
+    expect(listarDias([5, 3])).toBe("Quarta e Sexta");
+    expect(listarDias([2, 3, 5])).toBe("Terça, Quarta e Sexta");
+    expect(listarDias([])).toBe("");
   });
 });
