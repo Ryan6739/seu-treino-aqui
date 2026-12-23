@@ -347,7 +347,7 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
             noValidate
           >
             <div className="cabecalho-tela">
-              <button type="button" className="link" onClick={() => setForm(null)}>
+              <button type="button" className="botao botao--texto" onClick={() => setForm(null)}>
                 ← Voltar
               </button>
             </div>
