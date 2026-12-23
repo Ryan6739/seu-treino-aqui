@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { exigirSessao } from "@/server/guardas";
+import { concluirHoje, desfazerHoje, marcarExercicio } from "@/server/servicos/conclusao";
 import { registrarErro } from "@/server/log";
-import { concluirHoje, desfazerHoje } from "@/server/servicos/conclusao";
 import { consultarCodigo, vincularPersonal, type ResultadoCodigo } from "@/server/servicos/vinculo";
 
 const ERRO_GENERICO = "Não foi possível continuar. Tente de novo.";
@@ -58,4 +58,28 @@ export async function desfazerHojeAction(_estado: EstadoConclusao, _formData: Fo
     return { erro: "Não foi possível desfazer. Tente de novo." };
   }
   redirect("/aluno/treino");
+}
+
+/**
+ * UC19: marca ou desmarca um exercício de hoje. A data e o dono vêm do servidor;
+ * o formulário só diz o dia, a posição e se fica marcado. Em erro, volta com um aviso.
+ */
+export async function marcarExercicioAction(formData: FormData): Promise<void> {
+  const aluno = await exigirSessao("ALUNO");
+  const dia = Number(formData.get("dia"));
+  const ordem = Number(formData.get("ordem"));
+  const marcado = formData.get("marcado") === "1";
+  const diaValido = Number.isInteger(dia) && dia >= 1 && dia <= 7;
+  const ordemValida = Number.isInteger(ordem) && ordem >= 1;
+
+  let resultado: { ok: boolean };
+  try {
+    resultado = diaValido && ordemValida
+      ? await marcarExercicio(aluno.id, dia, ordem, marcado)
+      : { ok: false };
+  } catch (erro) {
+    registrarErro("marcarExercicio", erro, { usuarioId: aluno.id });
+    resultado = { ok: false };
+  }
+  redirect(resultado.ok ? "/aluno/treino" : "/aluno/treino?marcar=erro");
 }

@@ -293,6 +293,7 @@ Server Actions do Next.js comparam o cabeçalho `Origin` com o host e recusam re
 | Ação | `vincularPersonal(codigo)` | Aluno | UC10 — pede confirmação e cria vínculo |
 | Página | `/aluno/treino?dia=N` | Aluno | UC11 — padrão: hoje |
 | Ação | `concluirHoje()`, `desfazerHoje()` | Aluno | UC12 — data sempre do servidor |
+| Ação | `marcarExercicioAction(formData)` | Aluno | UC19 — marca ou desmarca um exercício de hoje; não conclui o dia |
 | Ação | `desvincularPersonal()` | Aluno | UC13 — transação |
 | Página | `/perfil` | Ambos | UC03, UC13, UC14 |
 | Ação | `excluirConta(senha, confirmacao)` | Ambos | UC14 — exige senha e texto "EXCLUIR" |

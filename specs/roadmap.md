@@ -185,6 +185,8 @@ Passo a passo completo: [deploy.md](deploy.md).
 
 Itens que já foram deixados para depois. Só entram depois da fase 9.
 
+- [x] Marcar exercícios feitos durante o treino de hoje (UC19): progresso por data, sem concluir o dia; a marcação some se o personal trocar o exercício (`app/tests/integracao/progresso.test.ts`, `app/tests/e2e/progresso.spec.ts`). Falta desenhar no Figma
+
 - [ ] Recuperação de senha por e-mail
 - [ ] Login com Google (exige atualizar `use-cases.md` e registrar ADR antes do código)
 - [ ] Mensagens entre personal e aluno
@@ -250,3 +252,4 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-22 | Hospedagem trocada para a VM do Azure com Coolify (ADR-19): Render e Neon saem do plano; Fase 8 reescrita. Retirados da fase 1 os itens de criar o banco no Neon e de testar o esquema |
 | 2026-12-22 | Fase 7: testes do esquema, matriz de autorização por HTTP, Playwright (fluxos e acessibilidade), CSP e HSTS, logs estruturados sem dados sensíveis; aluno de outro personal agora recebe 404 de verdade. Faltam contraste (depende do visual) e teste em celular real |
 | 2026-12-22 | Fase 8 (parte do código): Dockerfile em Node 24 só com dependências de produção e checagem de saúde (`/api/saude`), CI no GitHub Actions, script de preparo da VM, teste de fumaça e `specs/deploy.md`. A parte da VM, Coolify e domínio depende de acesso do administrador |
+| 2026-12-23 | Fase 10: marcar exercícios feitos no treino de hoje (UC19), com migração 002 (`progresso_exercicio`); 12 testes de integração e 6 de ponta a ponta |

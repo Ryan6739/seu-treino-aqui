@@ -1,6 +1,6 @@
 # Especificação de UX/UI — Ritmo
 
-Status: v5.1, design completo e aplicado no Figma (o que mudou está na seção 14)
+Status: v5.3, design completo e aplicado no Figma (o que mudou está na seção 14)
 Base: `use-cases.md`, `app/src/lib/validacao.ts`, `app/src/lib/datas.ts`, `app/src/lib/codigo.ts`, `app/migracoes/001_init.sql`.
 Estado atual do código: só existe a tela inicial placeholder ("Em construção.").
 Nome do app: **Ritmo** (seção 8.5). Estado no Figma: seção 11.
@@ -97,6 +97,7 @@ De cima para baixo:
 
 ### F4 — Montar treino do aluno (UC08)
 1. Personal abre o aluno. Seletor com os 7 dias (Seg a Dom), dia atual destacado.
+1a. **[v5.3] Marcar exercícios (UC19):** em cada exercício do dia de hoje, botão "Marcar como feito" (vira "✔ Feito (desfazer)"). Acima da lista: "2 de 5 exercícios feitos". Marcar não conclui o dia: "Concluir treino" continua disponível sempre. As marcações são por data e somem no dia seguinte. Só no dia de hoje.
 2. Acima do seletor, o resumo da semana atual (UC09): chips com ✔ nos dias concluídos e "X de Y dias". Link "Ver histórico" leva à tela Histórico do aluno.
 3. Lista de exercícios do dia. Cada linha mostra: nome, séries × repetições, carga, descanso e o começo da observação.
 4. Adicionar: botão fixo no fim da lista. Abre formulário (sheet no celular, painel no desktop).

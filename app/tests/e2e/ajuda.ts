@@ -56,3 +56,18 @@ export async function entrarComo(contexto: BrowserContext, conta: Conta | null):
     { name: "sessao", value: conta.token, domain: "localhost", path: "/", httpOnly: true, sameSite: "Lax" },
   ]);
 }
+
+/** Coloca exercícios no treino do aluno: { 1: ["Supino", "Remada"], 3: ["Agachamento"] } (1 = segunda). */
+export function montarTreino(alunoId: string, dias: Record<number, string[]>): Promise<void> {
+  return comBanco(async (c) => {
+    for (const [dia, nomes] of Object.entries(dias)) {
+      for (const [i, nome] of nomes.entries()) {
+        await c.query(
+          `INSERT INTO exercicio (vinculo_id, dia_semana, ordem, nome, series, repeticoes)
+           SELECT id, $2, $3, $4, 3, '10' FROM vinculo WHERE aluno_id = $1`,
+          [alunoId, Number(dia), i + 1, nome],
+        );
+      }
+    }
+  });
+}
