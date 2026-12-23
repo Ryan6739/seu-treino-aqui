@@ -8,6 +8,11 @@ const globalParaPool = globalThis as unknown as { pool?: Pool };
 function criarPool(): Pool {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
+    // O build do Next importa as rotas para coletar dados, sem consultar o banco.
+    // Nesse momento o pool só é criado; ele conecta na primeira consulta.
+    if (process.env.NEXT_PHASE === "phase-production-build") {
+      return new Pool({ max: 5 });
+    }
     throw new Error("DATABASE_URL não definida");
   }
   return new Pool({ connectionString, max: 5 });
