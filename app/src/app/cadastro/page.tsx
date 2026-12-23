@@ -17,8 +17,8 @@ export default async function PaginaCadastro({ searchParams }: Props) {
   }
 
   return (
-    <main>
-      <h1>Cadastrar</h1>
+    <main className="pagina">
+      <h1 className="titulo-tela" style={{ marginTop: 16 }}>Criar conta</h1>
       <FormularioCadastro voltar={voltar} />
     </main>
   );

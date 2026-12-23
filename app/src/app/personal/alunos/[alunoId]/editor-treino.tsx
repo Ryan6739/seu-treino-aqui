@@ -215,24 +215,30 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
   return (
     <>
       {rascunhoGuardado && (
-        <section role="alert">
+        <section role="alert" className="aviso">
           <p>Você tem alterações não salvas no treino de {username}. Recuperar?</p>
-          <button type="button" onClick={recuperarRascunho}>
-            Recuperar
-          </button>
-          <button type="button" onClick={descartarRascunho}>
-            Descartar
-          </button>
+          <div className="acoes-perfil">
+            <button type="button" className="botao botao--primario" onClick={recuperarRascunho}>
+              Recuperar
+            </button>
+            <button type="button" className="botao botao--secundario" onClick={descartarRascunho}>
+              Descartar
+            </button>
+          </div>
         </section>
       )}
 
-      <section aria-labelledby="titulo-semana">
-        <h2 id="titulo-semana">Esta semana</h2>
-        <p>{resumoSemana(diasConcluidos.length, diasComTreino)}</p>
-        <Link href={`/personal/alunos/${alunoId}/historico`}>Ver histórico</Link>
+      <section aria-labelledby="titulo-semana" className="resumo-semana">
+        <div>
+          <h2 id="titulo-semana" className="titulo-cartao">Esta semana</h2>
+          <p className="texto-secundario">{resumoSemana(diasConcluidos.length, diasComTreino)}</p>
+        </div>
+        <Link href={`/personal/alunos/${alunoId}/historico`} className="link link--sublinhado">
+          Ver histórico
+        </Link>
       </section>
 
-      <nav aria-label="Dias da semana">
+      <nav aria-label="Dias da semana" className="dias">
         {SIGLAS_DIAS.map((sigla, i) => {
           const n = i + 1;
           const diaAlterado = !iguais(semana[i], original[i]);
@@ -240,73 +246,118 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
           if (n === hoje) partes.push("hoje");
           if (diasConcluidos.includes(n)) partes.push("concluído");
           if (diaAlterado) partes.push("com alterações");
+          const classes = ["dia"];
+          if (n === hoje) classes.push("dia--hoje");
+          if (diasConcluidos.includes(n)) classes.push("dia--concluido");
           return (
-            <button key={sigla} type="button" aria-pressed={n === dia} aria-label={`${sigla}: ${partes.join(", ")}`} onClick={() => setDia(n)}>
+            <button
+              key={sigla}
+              type="button"
+              className={classes.join(" ")}
+              aria-pressed={n === dia}
+              aria-label={`${sigla}: ${partes.join(", ")}`}
+              onClick={() => setDia(n)}
+            >
               {sigla}
-              {diasConcluidos.includes(n) && " ✔"}
-              {diaAlterado && " •"}
+              {diasConcluidos.includes(n) && <span aria-hidden="true"> ✔</span>}
+              {diaAlterado && <span aria-hidden="true"> •</span>}
             </button>
           );
         })}
       </nav>
 
-      <section aria-labelledby="titulo-dia">
-        <h2 id="titulo-dia">
+      <section aria-labelledby="titulo-dia" className="cartao">
+        <h2 id="titulo-dia" className="cartao__titulo">
           {NOMES_DIAS[dia - 1]}
           {dia === hoje && " (hoje)"}
         </h2>
 
         {semanaVazia ? (
-          <p>{username} ainda não tem treino. Adicione o primeiro exercício.</p>
+          <p className="texto-secundario">{username} ainda não tem treino. Adicione o primeiro exercício.</p>
         ) : exercicios.length === 0 ? (
-          <p>Descanso</p>
+          <p className="descanso">Descanso</p>
         ) : (
-          <ol>
+          <ol className="lista-exercicios">
             {exercicios.map((e, i) => (
-              <li key={`${dia}-${i}`}>
-                <strong>{e.nome}</strong> <span>{formatarSeriesReps(e.series, e.repeticoes)}</span>{" "}
-                <span>{[formatarCarga(e.cargaKg) && `Carga ${formatarCarga(e.cargaKg)}`, formatarDescanso(e.descansoSeg) && `Descanso ${formatarDescanso(e.descansoSeg)}`].filter(Boolean).join(" · ")}</span>
-                {e.observacao && <p>{e.observacao.split("\n")[0]}</p>}
-                <button type="button" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Mover ${e.nome} para cima`}>
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  onClick={() => mover(i, 1)}
-                  disabled={i === exercicios.length - 1}
-                  aria-label={`Mover ${e.nome} para baixo`}
-                >
-                  ↓
-                </button>
-                <button type="button" onClick={() => abrirEdicao(i)} aria-label={`Editar ${e.nome}`}>
-                  Editar
-                </button>
-                <button type="button" onClick={() => remover(i)} aria-label={`Remover ${e.nome}`}>
-                  Remover
-                </button>
+              <li key={`${dia}-${i}`} className="exercicio">
+                <div className="exercicio__topo">
+                  <strong className="exercicio__nome">{e.nome}</strong>
+                  <details className="menu">
+                    <summary aria-label={`Mais ações para ${e.nome}`}>⋯</summary>
+                    <div className="menu__conteudo">
+                      <button type="button" className="menu__item" onClick={() => abrirEdicao(i)} aria-label={`Editar ${e.nome}`}>
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="menu__item menu__item--perigo"
+                        onClick={() => remover(i)}
+                        aria-label={`Remover ${e.nome}`}
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  </details>
+                </div>
+                <p className="exercicio__series">{formatarSeriesReps(e.series, e.repeticoes)}</p>
+                <p className="exercicio__detalhes">
+                  {[formatarCarga(e.cargaKg) && `Carga ${formatarCarga(e.cargaKg)}`, formatarDescanso(e.descansoSeg) && `Descanso ${formatarDescanso(e.descansoSeg)}`]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {e.observacao && <p className="observacao__texto">{e.observacao.split("\n")[0]}</p>}
+                <div className="exercicio__ordem">
+                  <button
+                    type="button"
+                    className="botao-icone"
+                    onClick={() => mover(i, -1)}
+                    disabled={i === 0}
+                    aria-label={`Mover ${e.nome} para cima`}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="botao-icone"
+                    onClick={() => mover(i, 1)}
+                    disabled={i === exercicios.length - 1}
+                    aria-label={`Mover ${e.nome} para baixo`}
+                  >
+                    ↓
+                  </button>
+                </div>
               </li>
             ))}
           </ol>
         )}
 
-        <button type="button" onClick={abrirNovo}>
-          Adicionar exercício
+        <button type="button" className="botao botao--secundario botao--largo" onClick={abrirNovo}>
+          + Adicionar exercício
         </button>
       </section>
 
-      <dialog ref={dialogo} aria-labelledby="titulo-form" onClose={() => setForm(null)}>
+      <dialog ref={dialogo} className="folha" aria-labelledby="titulo-form" onClose={() => setForm(null)}>
         {form && (
           <form
+            className="formulario"
             onSubmit={(ev) => {
               ev.preventDefault();
               salvarExercicio(false);
             }}
             noValidate
           >
-            <h2 id="titulo-form">
-              {form.indice === null ? "Adicionar exercício" : "Editar exercício"} · {NOMES_DIAS[dia - 1]}
+            <div className="cabecalho-tela">
+              <button type="button" className="link" onClick={() => setForm(null)}>
+                ← Voltar
+              </button>
+            </div>
+            <h2 id="titulo-form" className="titulo-tela">
+              {form.indice === null ? "Novo exercício" : "Editar exercício"}
             </h2>
-            <p>* obrigatório</p>
+            <p className="texto-secundario">
+              {NOMES_DIAS[dia - 1]} · {username}
+            </p>
+            <p className="campo-legenda">* obrigatório</p>
 
             <Campo id="ex-nome" rotulo="Nome *" erro={form.erros.nome}>
               <input
@@ -337,9 +388,15 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
                 placeholder="ex.: 10-12"
               />
             </Campo>
-            <div role="group" aria-label="Atalhos de repetições">
+            <div role="group" aria-label="Atalhos de repetições" className="atalhos">
               {ATALHOS_REPETICOES.map((r) => (
-                <button key={r} type="button" aria-pressed={form.campos.repeticoes === r} onClick={() => mudarCampo("repeticoes", r)}>
+                <button
+                  key={r}
+                  type="button"
+                  className="atalho"
+                  aria-pressed={form.campos.repeticoes === r}
+                  onClick={() => mudarCampo("repeticoes", r)}
+                >
                   {r}
                 </button>
               ))}
@@ -363,11 +420,12 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
                 onChange={(ev) => mudarCampo("descanso", ev.target.value)}
               />
             </Campo>
-            <div role="group" aria-label="Atalhos de descanso">
+            <div role="group" aria-label="Atalhos de descanso" className="atalhos">
               {ATALHOS_DESCANSO.map((s) => (
                 <button
                   key={s}
                   type="button"
+                  className="atalho"
                   aria-pressed={form.campos.descanso === String(s)}
                   onClick={() => mudarCampo("descanso", String(s))}
                 >
@@ -386,24 +444,25 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
               />
             </Campo>
 
-            <button type="button" onClick={() => setForm(null)}>
-              Cancelar
-            </button>
-            {form.indice === null && (
-              <button type="button" onClick={() => salvarExercicio(true)}>
-                Salvar e adicionar outro
+            <div className="acoes-formulario">
+              <button type="submit" className="botao botao--primario botao--largo">
+                Salvar exercício
               </button>
-            )}
-            <button type="submit">Salvar exercício</button>
+              {form.indice === null && (
+                <button type="button" className="botao botao--secundario botao--largo" onClick={() => salvarExercicio(true)}>
+                  Salvar e adicionar outro
+                </button>
+              )}
+            </div>
           </form>
         )}
       </dialog>
 
       {aviso && (
-        <div role="status">
-          {aviso.texto}{" "}
+        <div role="status" className="toast">
+          <span>{aviso.texto}</span>
           {aviso.desfazer && (
-            <button type="button" onClick={aviso.desfazer}>
+            <button type="button" className="botao botao--texto" onClick={aviso.desfazer}>
               Desfazer
             </button>
           )}
@@ -411,9 +470,9 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
       )}
 
       {(alterado || erroSalvar) && (
-        <div role="region" aria-label="Alterações do treino">
+        <div role="region" aria-label="Alterações do treino" className="barra-alteracoes">
           {erroSalvar ? (
-            <div role="alert">
+            <div role="alert" className="erro">
               <p>{erroSalvar.texto}</p>
               {erroSalvar.detalhes && (
                 <ul>
@@ -423,23 +482,23 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
                 </ul>
               )}
               {erroSalvar.conflito && (
-                <button type="button" onClick={() => window.location.reload()}>
+                <button type="button" className="botao botao--secundario" onClick={() => window.location.reload()}>
                   Recarregar
                 </button>
               )}
             </div>
           ) : (
-            <p>Alterações não salvas</p>
+            <p className="barra-alteracoes__texto">Alterações não salvas</p>
           )}
           {alterado && (
-            <>
-              <button type="button" onClick={descartar} disabled={salvando}>
+            <div className="acoes-perfil">
+              <button type="button" className="botao botao--secundario" onClick={descartar} disabled={salvando}>
                 Descartar
               </button>
-              <button type="button" onClick={salvarTreino} disabled={salvando}>
+              <button type="button" className="botao botao--primario" onClick={salvarTreino} disabled={salvando}>
                 {salvando ? "Salvando..." : "Salvar treino"}
               </button>
-            </>
+            </div>
           )}
         </div>
       )}
@@ -450,14 +509,14 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
 /** Rótulo, campo e mensagem de erro ligada ao campo (aria-describedby). */
 function Campo({ id, rotulo, erro, children }: { id: string; rotulo: string; erro?: string; children: ReactElement<Record<string, unknown>> }) {
   return (
-    <div>
+    <div className="campo">
       <label htmlFor={id}>{rotulo}</label>
       {cloneElement(children, {
         "aria-invalid": erro ? true : undefined,
         "aria-describedby": erro ? `${id}-erro` : undefined,
       })}
       {erro && (
-        <p id={`${id}-erro`} role="alert">
+        <p id={`${id}-erro`} role="alert" className="erro">
           {erro}
         </p>
       )}

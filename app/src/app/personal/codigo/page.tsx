@@ -13,27 +13,38 @@ export default async function PaginaMeuCodigo({ searchParams }: { searchParams: 
   const codigo = await obterCodigo(personal.id);
 
   return (
-    <main>
-      <h1>Meu código</h1>
-      <p>Envie este código para seus alunos. Eles digitam o código para se vincular a você.</p>
+    <main className="pagina pagina--com-nav pagina--largo">
+      <h1 className="titulo-tela">Meu código</h1>
 
-      {novo && <p role="status">Novo código gerado.</p>}
+      {novo && (
+        <p role="status" className="aviso" style={{ marginTop: 16 }}>
+          Novo código gerado.
+        </p>
+      )}
 
-      <p>
-        <code style={{ fontFamily: "ui-monospace, monospace" }} aria-label={`Código ${codigo.split("").join(" ")}`}>
+      <section className="cartao codigo-cartao" aria-labelledby="titulo-codigo">
+        <h2 id="titulo-codigo" className="titulo-cartao">Código de convite</h2>
+        <p className="codigo-convite" aria-label={`Código ${codigo.split("").join(" ")}`}>
           {codigo}
-        </code>
+        </p>
+        <p className="texto-secundario">Envie por fora do app. Não expira.</p>
+        <CompartilharCodigo codigo={codigo} />
+      </section>
+
+      <p className="texto-secundario" style={{ marginTop: 16 }}>
+        Seus alunos digitam este código para se vincular a você.
       </p>
 
-      <CompartilharCodigo codigo={codigo} />
-
-      <BotaoComConfirmacao
-        rotulo="Gerar novo código"
-        titulo="Gerar um novo código?"
-        texto="O código atual deixará de funcionar. Alunos já vinculados continuam vinculados."
-        rotuloConfirmar="Gerar novo código"
-        acao={regenerarCodigoAction}
-      />
+      <div style={{ marginTop: 24 }}>
+        <BotaoComConfirmacao
+          rotulo="Gerar novo código"
+          titulo="Gerar um novo código?"
+          texto="O código atual deixará de funcionar. Alunos já vinculados continuam vinculados."
+          rotuloConfirmar="Gerar novo código"
+          acao={regenerarCodigoAction}
+          classeBotao="botao botao--secundario botao--largo"
+        />
+      </div>
     </main>
   );
 }

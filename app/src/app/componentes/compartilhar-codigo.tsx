@@ -43,16 +43,25 @@ export function CompartilharCodigo({ codigo }: { codigo: string }) {
   }
 
   return (
-    <div>
+    <div className="compartilhar">
       {podeCompartilhar && (
-        <button type="button" onClick={compartilhar}>
+        <button type="button" className="botao botao--primario botao--largo" onClick={compartilhar}>
           Compartilhar
         </button>
       )}
-      <button type="button" onClick={copiar} aria-live="polite">
+      <button
+        type="button"
+        className={`botao ${podeCompartilhar ? "botao--secundario" : "botao--primario"} botao--largo`}
+        onClick={copiar}
+        aria-live="polite"
+      >
         {copiado ? "✔ Copiado" : "Copiar código"}
       </button>
-      {erro && <p role="alert">{erro}</p>}
+      {erro && (
+        <p role="alert" className="erro">
+          {erro}
+        </p>
+      )}
     </div>
   );
 }

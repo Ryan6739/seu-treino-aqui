@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { exigirSessao } from "@/server/guardas";
 import { personalDoAluno } from "@/server/servicos/vinculo";
+import { NavegacaoAluno } from "../aluno/navegacao-aluno";
+import { NavegacaoPersonal } from "../aluno/navegacao-personal";
 import { sairAction } from "../acoes-acesso";
 import { BotaoComConfirmacao } from "../componentes/botao-com-confirmacao";
 import { desvincularPersonalAction } from "./acoes";
@@ -13,27 +15,27 @@ export default async function PaginaPerfil() {
   const ehAluno = usuario.tipo === "ALUNO";
   const personal = ehAluno ? await personalDoAluno(usuario.id) : null;
 
-  return (
-    <main>
-      <nav aria-label="Principal">
-        {ehAluno ? (
-          <Link href="/aluno">Meu treino</Link>
-        ) : (
-          <>
-            <Link href="/personal/alunos">Meus alunos</Link> <Link href="/personal/codigo">Meu código</Link>
-          </>
-        )}
-      </nav>
+  const conteudo = (
+    <main className={ehAluno ? "pagina pagina--com-nav" : "pagina pagina--com-nav pagina--largo"}>
+      <h1 className="titulo-tela">Perfil</h1>
 
-      <h1>Perfil</h1>
-      <p>
-        <span aria-hidden="true">{usuario.username.charAt(0).toUpperCase()}</span> <strong>{usuario.username}</strong>{" "}
-        · {ehAluno ? "Aluno" : "Personal"}
-      </p>
+      <div className="cartao perfil-cabecalho">
+        <span className="avatar" aria-hidden="true">{usuario.username.charAt(0).toUpperCase()}</span>
+        <div>
+          <p className="perfil-cabecalho__nome">{usuario.username}</p>
+          <p className="texto-secundario">
+            {ehAluno ? "Aluno" : "Personal"}
+            {personal && ` · Personal: ${personal.personalUsername}`}
+          </p>
+        </div>
+      </div>
 
-      {personal && (
-        <section aria-labelledby="titulo-personal">
-          <h2 id="titulo-personal">Seu personal: {personal.personalUsername}</h2>
+      <div className="acoes-perfil">
+        <form action={sairAction}>
+          <button type="submit" className="botao botao--secundario botao--largo">Sair</button>
+        </form>
+
+        {personal && (
           <BotaoComConfirmacao
             rotulo="Desvincular do Personal"
             titulo={`Desvincular de ${personal.personalUsername}?`}
@@ -41,23 +43,36 @@ export default async function PaginaPerfil() {
             rotuloConfirmar="Desvincular"
             acao={desvincularPersonalAction}
             perigo
+            classeBotao="botao botao--secundario botao--texto-perigo"
           />
-        </section>
-      )}
+        )}
+      </div>
 
-      <form action={sairAction}>
-        <button type="submit">Sair</button>
-      </form>
-
-      <section aria-labelledby="titulo-risco" data-zona-de-risco="">
-        <h2 id="titulo-risco">Excluir minha conta</h2>
-        <p>
+      <section aria-labelledby="titulo-risco" data-zona-de-risco="" className="cartao zona-de-risco">
+        <h2 id="titulo-risco" className="zona-de-risco__titulo">Excluir minha conta</h2>
+        <p className="texto-secundario">
           {ehAluno
             ? "Seus treinos e conclusões serão apagados. Não há como recuperar a conta depois."
             : "Alunos voltam para a tela de vincular e os treinos são apagados. Não há como recuperar."}
         </p>
-        <Link href="/perfil/excluir">Excluir minha conta</Link>
+        <Link href="/perfil/excluir" className="botao botao--contorno-perigo">Excluir minha conta</Link>
       </section>
     </main>
+  );
+
+  // Cada tipo de usuário tem a sua navegação; o perfil não passa pelos layouts de /aluno nem de /personal
+  if (ehAluno) {
+    return (
+      <div className="area-aluno">
+        {conteudo}
+        <NavegacaoAluno comPersonal={Boolean(personal)} />
+      </div>
+    );
+  }
+  return (
+    <div className="area-personal">
+      {conteudo}
+      <NavegacaoPersonal username={usuario.username} />
+    </div>
   );
 }

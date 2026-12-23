@@ -11,22 +11,27 @@ export function FormularioCadastro({ voltar }: { voltar?: string }) {
   const tipoEscolhido = estado?.valores?.tipo;
 
   return (
-    <form action={acao}>
+    <form action={acao} className="formulario">
       {voltar && <input type="hidden" name="voltar" value={voltar} />}
 
-      <fieldset>
-        <legend>Tipo de conta (não pode ser alterado depois)</legend>
-        <label>
-          <input type="radio" name="tipo" value="PERSONAL" defaultChecked={tipoEscolhido === "PERSONAL"} required />
-          Sou personal (monto treinos)
-        </label>
-        <label>
-          <input type="radio" name="tipo" value="ALUNO" defaultChecked={tipoEscolhido === "ALUNO"} />
-          Sou aluno (recebo treinos)
-        </label>
+      <fieldset className="grupo-tipo">
+        <legend className="campo-legenda">Tipo de conta</legend>
+        <div className="cartoes-tipo">
+          <label className="cartao-tipo">
+            <input type="radio" name="tipo" value="PERSONAL" defaultChecked={tipoEscolhido === "PERSONAL"} required />
+            <span className="cartao-tipo__titulo">Sou personal</span>
+            <span className="cartao-tipo__texto">Monto treinos para meus alunos</span>
+          </label>
+          <label className="cartao-tipo">
+            <input type="radio" name="tipo" value="ALUNO" defaultChecked={tipoEscolhido === "ALUNO"} />
+            <span className="cartao-tipo__titulo">Sou aluno</span>
+            <span className="cartao-tipo__texto">Recebo treinos do meu personal</span>
+          </label>
+        </div>
+        <p className="texto-ajuda">O tipo da conta não pode ser alterado depois.</p>
       </fieldset>
 
-      <div>
+      <div className="campo">
         <label htmlFor="username">Usuário</label>
         <input
           id="username"
@@ -39,8 +44,10 @@ export function FormularioCadastro({ voltar }: { voltar?: string }) {
           aria-describedby="username-ajuda"
           required
         />
-        <p id="username-ajuda">3 a 30 caracteres: letras, números, ponto ou underline.</p>
-        {campos.username && <p role="alert">{campos.username}</p>}
+        <p id="username-ajuda" className="texto-ajuda">
+          3 a 30 caracteres: letras, números, ponto ou underline.
+        </p>
+        {campos.username && <p role="alert" className="erro">{campos.username}</p>}
       </div>
 
       <CampoSenha
@@ -51,7 +58,9 @@ export function FormularioCadastro({ voltar }: { voltar?: string }) {
         erro={campos.senha}
         required
       />
-      <p>Guarde sua senha: ainda não há recuperação por e-mail.</p>
+      <p className="texto-ajuda">
+        Mínimo de 8 caracteres. Guarde sua senha: ainda não há recuperação por e-mail.
+      </p>
 
       <CampoSenha
         id="confirmarSenha"
@@ -62,14 +71,15 @@ export function FormularioCadastro({ voltar }: { voltar?: string }) {
         required
       />
 
-      {estado?.erro && !campos.username && <p role="alert">{estado.erro}</p>}
+      {estado?.erro && !campos.username && <p role="alert" className="erro">{estado.erro}</p>}
 
-      <button type="submit" disabled={enviando}>
+      <button type="submit" className="botao botao--primario" disabled={enviando}>
         {enviando ? "Criando conta..." : "Criar conta"}
       </button>
 
-      <p>
-        Já tem conta? <Link href="/login">Entrar</Link>
+      <p className="rodape-formulario">
+        Já tem conta?{" "}
+        <Link href="/login" className="link">Entrar</Link>
       </p>
     </form>
   );

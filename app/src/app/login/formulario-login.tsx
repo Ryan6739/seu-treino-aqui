@@ -21,16 +21,17 @@ export function FormularioLogin({ voltar, aviso }: { voltar?: string; aviso?: st
   }, [estado]);
 
   return (
-    <form action={acao}>
+    <form action={acao} className="formulario">
       {voltar && <input type="hidden" name="voltar" value={voltar} />}
 
-      {aviso && !estado?.erro && <p role="status">{aviso}</p>}
+      {aviso && !estado?.erro && <p role="status" className="aviso">{aviso}</p>}
 
-      <div>
+      <div className="campo">
         <label htmlFor="username">Usuário</label>
         <input
           id="username"
           name="username"
+          placeholder="seu.usuario"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
@@ -41,16 +42,15 @@ export function FormularioLogin({ voltar, aviso }: { voltar?: string; aviso?: st
 
       <CampoSenha id="senha" name="senha" rotulo="Senha" required />
 
-      {estado?.erro && (
-        <p role="alert">{estado.erro}</p>
-      )}
+      {estado?.erro && <p role="alert" className="erro">{estado.erro}</p>}
 
-      <button type="submit" disabled={enviando || bloqueado}>
+      <button type="submit" className="botao botao--primario" disabled={enviando || bloqueado}>
         {enviando ? "Entrando..." : "Entrar"}
       </button>
 
-      <p>
-        Ainda não tem conta? <Link href="/cadastro">Cadastrar</Link>
+      <p className="rodape-formulario">
+        Ainda não tem conta?{" "}
+        <Link href="/cadastro" className="link">Cadastre-se</Link>
       </p>
     </form>
   );

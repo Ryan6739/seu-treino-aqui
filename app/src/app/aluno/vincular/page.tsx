@@ -11,9 +11,9 @@ export default async function PaginaVincular() {
   if (await personalDoAluno(aluno.id)) redirect("/aluno/treino");
 
   return (
-    <main>
-      <h1>Vincular personal</h1>
-      <p>Digite o código que seu personal enviou.</p>
+    <main className="pagina pagina--com-nav">
+      <h1 className="titulo-tela">Vincular personal</h1>
+      <p className="texto-secundario cabecalho-tela">Digite o código que seu personal enviou.</p>
       <FormularioVincular />
     </main>
   );
