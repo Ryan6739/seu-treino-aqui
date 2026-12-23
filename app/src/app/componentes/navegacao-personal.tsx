@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconeChave, IconeUsuario, IconeUsuarios } from "../componentes/icones";
+import { IconeChave, IconeUsuario, IconeUsuarios } from "./icones";
 
 /**
  * Navegação do personal (design-uxui.md, seção 2): barra inferior no celular,

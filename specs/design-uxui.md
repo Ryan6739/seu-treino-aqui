@@ -2,7 +2,7 @@
 
 Status: v5.1, design completo e aplicado no Figma (o que mudou está na seção 14)
 Base: `use-cases.md`, `app/src/lib/validacao.ts`, `app/src/lib/datas.ts`, `app/src/lib/codigo.ts`, `app/migracoes/001_init.sql`.
-Estado atual do código: só existe a tela inicial placeholder ("Em construção.").
+Estado atual do código: as telas de entrada, cadastro, área do aluno e área do personal já usam este design (ver o histórico do git).
 Nome do app: **Ritmo** (seção 8.5). Estado no Figma: seção 11.
 
 Marcação usada neste documento:

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { exigirSessao } from "@/server/guardas";
-import { NavegacaoPersonal } from "../aluno/navegacao-personal";
+import { NavegacaoPersonal } from "../componentes/navegacao-personal";
 
 // Toda a área do personal exige sessão de PERSONAL (architecturem.md, seção 5)
 export default async function LayoutPersonal({ children }: { children: ReactNode }) {

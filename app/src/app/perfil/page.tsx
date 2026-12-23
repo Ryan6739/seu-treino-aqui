@@ -2,7 +2,7 @@ import Link from "next/link";
 import { exigirSessao } from "@/server/guardas";
 import { personalDoAluno } from "@/server/servicos/vinculo";
 import { NavegacaoAluno } from "../aluno/navegacao-aluno";
-import { NavegacaoPersonal } from "../aluno/navegacao-personal";
+import { NavegacaoPersonal } from "../componentes/navegacao-personal";
 import { sairAction } from "../acoes-acesso";
 import { BotaoComConfirmacao } from "../componentes/botao-com-confirmacao";
 import { desvincularPersonalAction } from "./acoes";

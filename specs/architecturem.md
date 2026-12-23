@@ -317,64 +317,69 @@ Server Actions do Next.js comparam o cabeçalho `Origin` com o host e recusam re
 
 ## 8. Estrutura de pastas
 
+Estrutura real do código (conferida em 2026-12-24). Os caminhos de servidor (`src/server/*`) nunca são importados por Client Components: o `server-only` do Next garante isso no build.
+
 ```
 app/
 ├── src/
 │   ├── app/                          # App Router
 │   │   ├── layout.tsx
+│   │   ├── globals.css               # tokens e componentes visuais (design Ritmo)
 │   │   ├── page.tsx                  # redireciona conforme sessão
-│   │   ├── cadastro/page.tsx
-│   │   ├── login/page.tsx
+│   │   ├── acoes-acesso.ts           # Server Actions: cadastrar, entrar, sair
+│   │   ├── login/ · cadastro/        # páginas e formulários
+│   │   ├── componentes/              # componentes visuais compartilhados
 │   │   ├── personal/
 │   │   │   ├── layout.tsx            # exige PERSONAL
-│   │   │   ├── codigo/page.tsx
-│   │   │   └── alunos/
-│   │   │       ├── page.tsx
-│   │   │       └── [alunoId]/page.tsx
+│   │   │   ├── acoes.ts              # Server Actions do personal
+│   │   │   ├── codigo/               # Meu código
+│   │   │   └── alunos/               # Meus alunos, treino do aluno, histórico
 │   │   ├── aluno/
 │   │   │   ├── layout.tsx            # exige ALUNO
-│   │   │   ├── vincular/page.tsx
-│   │   │   └── treino/page.tsx
-│   │   └── perfil/page.tsx
-│   ├── actions/                      # Server Actions (só orquestram)
-│   │   ├── auth.ts
-│   │   ├── codigo.ts
-│   │   ├── vinculo.ts
-│   │   ├── treino.ts
-│   │   ├── conclusao.ts
-│   │   └── conta.ts
-│   ├── server/
-│   │   ├── db/
-│   │   │   ├── pool.ts               # pg.Pool com DATABASE_URL (TLS)
-│   │   ├── sessao.ts                 # criar, validar, encerrar sessão
-│   │   ├── autorizacao.ts            # exigirUsuario, exigirPapel, exigirVinculo
-│   │   ├── repositorios/             # SQL: usuarios, codigos, vinculos, exercicios, conclusoes, sessoes
-│   │   └── servicos/                 # regras: auth, codigo, vinculo, treino, conclusao, conta
-│   ├── lib/
-│   │   ├── codigo.ts                 # gerador de código
+│   │   │   ├── acoes.ts              # Server Actions do aluno
+│   │   │   ├── vincular/ · treino/   # vincular personal, meu treino
+│   │   │   └── navegacao-aluno.tsx
+│   │   ├── perfil/                   # perfil, desvincular, excluir conta
+│   │   └── api/saude/route.ts        # healthcheck (/api/saude)
+│   ├── lib/                          # regras puras, usadas no navegador e no servidor
+│   │   ├── codigo.ts                 # gerador e formato do código de convite
 │   │   ├── datas.ts                  # hoje (SP), dia da semana, início da semana
+│   │   ├── exercicio.ts              # regras e formatos do exercício (inclui descanso em m:ss)
+│   │   ├── semana.ts · navegacao.ts
 │   │   └── validacao.ts              # schemas zod
-│   └── components/                   # componentes visuais reutilizáveis
+│   ├── server/
+│   │   ├── db/pool.ts                # pg.Pool com DATABASE_URL (rede interna do Docker, sem TLS)
+│   │   ├── db/transacao.ts           # emTransacao e erros de duplicidade
+│   │   ├── sessao.ts                 # token, hash e duração da sessão
+│   │   ├── guardas.ts                # exigirSessao (layouts e ações)
+│   │   ├── log.ts                    # logs JSON sem segredos
+│   │   ├── repositorios/             # SQL: usuarios, codigos, vinculos, exercicios, conclusoes, acesso
+│   │   └── servicos/                 # regras: auth, codigo, vinculo, treino, conclusao, conta
+│   ├── proxy.ts                      # repassa o caminho pedido (para voltar depois do login)
+│   ├── instrumentation.ts            # agenda a limpeza (só no Node)
+│   └── instrumentation-node.ts       # limpeza de sessões e tentativas vencidas
 ├── tests/
-│   ├── unit/                         # datas, código, validação
+│   ├── unit/                         # datas, código, validação, exercício, log, navegação
 │   ├── integracao/                   # serviços contra um PostgreSQL de teste
-│   └── e2e/                          # Playwright (fluxos principais)
+│   ├── e2e/                          # Playwright (fluxos principais, autorização, acessibilidade)
+│   └── fumaca/                       # verificação rápida depois do deploy
 ├── next.config.ts                    # output: 'standalone', headers de segurança
 ├── migracoes/
 │   └── 001_init.sql                  # esquema inicial (PostgreSQL)
 ├── scripts/
-│   └── migrar.mjs                    # aplica migrações pendentes (JS puro, sem compilar)
+│   ├── migrar.mjs                    # aplica migrações pendentes (JS puro, sem compilar)
+│   └── limpar.mjs                    # limpeza manual de sessões e tentativas vencidas
 ├── Dockerfile                        # imagem de produção (multi-stage)
 ├── docker-compose.yml                # desenvolvimento: app + PostgreSQL local
-├── .dockerignore                     # ignora node_modules, .env, .next
+├── .dockerignore · .gitignore        # ignoram node_modules, .env, .next
 ├── .env.example                      # DATABASE_URL, NODE_ENV
+├── playwright.config.ts · playwright.fumaca.config.ts
+├── vitest.config.mts · vitest.integracao.config.mts
 ├── tsconfig.json
 └── package.json
 ```
 
-Os caminhos `src/server/*` nunca são importados por Client Components (o `server-only` do Next garante isso em build).
-
-Para testes de integração, use um PostgreSQL local via Docker, ou um banco de teste separado na VM. O nome do banco de teste precisa conter `teste`, e ele nunca pode ser o de produção.
+Para testes de integração e ponta a ponta, use um PostgreSQL local via Docker, ou um banco de teste separado na VM. O nome do banco de teste precisa conter `teste`, e ele nunca pode ser o de produção.
 
 ---
 
@@ -415,7 +420,7 @@ Para testes de integração, use um PostgreSQL local via Docker, ou um banco de 
 ### Docker
 
 A imagem de produção está em `app/Dockerfile` (multi-stage). Pontos importantes:
-- **Plataforma `linux/amd64`**: a VM Ubuntu de x86_64 atende.
+- **Plataforma `linux/arm64`**: a VM é Ubuntu 24.04 ARM64 (aarch64). A imagem `node:24-alpine` é multi-arquitetura, então a mesma imagem serve.
 - **Sem segredos na imagem**: `DATABASE_URL` entra só como variável de ambiente no Coolify, nunca com `COPY .env`. O `.dockerignore` bloqueia `.env*`.
 - **Usuário não-root** (`USER node`).
 - **Nada é gravado no container**: arquivos e dados ficam no banco.
