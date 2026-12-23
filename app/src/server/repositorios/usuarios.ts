@@ -61,5 +61,9 @@ export async function apagarUsuario(db: Executor, id: string): Promise<void> {
     `DELETE FROM conclusao WHERE aluno_id IN (SELECT aluno_id FROM vinculo WHERE personal_id = $1)`,
     [id],
   );
+  await db.query(
+    `DELETE FROM progresso_exercicio WHERE aluno_id IN (SELECT aluno_id FROM vinculo WHERE personal_id = $1)`,
+    [id],
+  );
   await db.query(`DELETE FROM usuario WHERE id = $1`, [id]);
 }

@@ -66,8 +66,10 @@ export async function buscarAlunoDoPersonal(
   return { vinculoId: String(linha.vinculo_id), alunoId: String(linha.aluno_id), username: linha.username };
 }
 
+/** Apaga o histórico do aluno: conclusões e marcações de exercícios (UC07, UC13). */
 export async function apagarConclusoesDoAluno(db: Executor, alunoId: string): Promise<void> {
   await db.query(`DELETE FROM conclusao WHERE aluno_id = $1`, [alunoId]);
+  await db.query(`DELETE FROM progresso_exercicio WHERE aluno_id = $1`, [alunoId]);
 }
 
 /** Apaga o vínculo; a cascata apaga os exercícios. */

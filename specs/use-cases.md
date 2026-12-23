@@ -178,6 +178,21 @@ marcando quando concluiu.
   - Aluno pode **desfazer** a conclusão no mesmo dia.
   - A marcação é por data: na semana seguinte o dia volta a aparecer como pendente.
 
+### UC19 — Marcar exercícios feitos durante o treino
+- **Ator:** Aluno
+- **Pré-condição:** aluno vinculado; o dia aberto é o de hoje e tem exercícios.
+- **Fluxo principal:**
+  1. Na lista do treino de hoje, aluno marca cada exercício que já fez ("Feito").
+  2. A tela mostra o progresso do dia: "3 de 5 exercícios feitos".
+  3. Aluno pode desmarcar um exercício (ex.: marcou sem querer).
+  4. Ao sair da tela e voltar, as marcações continuam.
+- **Regras:**
+  - Só é possível marcar exercícios do **dia atual**, com a data definida pelo servidor (como UC12).
+  - Marcar exercícios é só progresso: **não conclui o dia**. A conclusão continua sendo UC12 ("Concluir treino"), e o aluno pode concluir mesmo sem marcar tudo.
+  - As marcações são apagadas automaticamente no dia seguinte (são por data).
+  - Se o personal alterar um exercício (nome ou posição) enquanto o aluno marca, a marcação daquele exercício deixa de valer: o exercício volta para "não feito". Exercícios que não mudaram mantêm a marcação.
+  - Desvincular, ou o personal excluir a conta, apaga as marcações do aluno (mesma regra de UC07, UC13 e UC14).
+
 ### UC13 — Desvincular do personal
 - **Ator:** Aluno
 - **Fluxo principal:**
@@ -239,7 +254,7 @@ Detalhes de fluxo, estados e textos estão em `design-uxui.md`.
 | Treino do aluno | Personal | UC08, UC09, UC17, UC18 | normal, vazio, erro |
 | Meu código | Personal | UC04, UC05 | normal, erro |
 | Vincular personal | Aluno | UC10 | normal, código inválido, erro |
-| Meu treino | Aluno | UC11, UC12 | normal, descanso, sem personal, sem treino montado, erro |
+| Meu treino | Aluno | UC11, UC12, UC19 | normal, descanso, sem personal, sem treino montado, erro |
 | Perfil | Ambos | UC03, UC13, UC14 | normal |
 
 ### 8.2 Casos de uso adicionais

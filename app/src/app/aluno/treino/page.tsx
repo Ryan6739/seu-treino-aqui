@@ -6,16 +6,22 @@ import { diaSemanaSchema } from "@/lib/validacao";
 import { exigirSessao } from "@/server/guardas";
 import { carregarMeuTreino } from "@/server/servicos/conclusao";
 import { BotaoConcluir } from "./botao-concluir";
+import { marcarExercicioAction } from "../acoes";
 
 export const metadata = { title: "Meu treino · Ritmo" };
 
 // UC11 e UC12: abre no dia de hoje; os outros dias são só para ver
-export default async function PaginaMeuTreino({ searchParams }: { searchParams: Promise<{ dia?: string }> }) {
+export default async function PaginaMeuTreino({
+  searchParams,
+}: {
+  searchParams: Promise<{ dia?: string; marcar?: string }>;
+}) {
   const aluno = await exigirSessao("ALUNO");
   const treino = await carregarMeuTreino(aluno.id);
   if (!treino) redirect("/aluno/vincular");
 
-  const pedido = diaSemanaSchema.safeParse((await searchParams).dia);
+  const { dia: diaBruto, marcar } = await searchParams;
+  const pedido = diaSemanaSchema.safeParse(diaBruto);
   const dia = pedido.success ? pedido.data : treino.hoje;
   const ehHoje = dia === treino.hoje;
   const exercicios = treino.semana[dia - 1];
@@ -60,10 +66,21 @@ export default async function PaginaMeuTreino({ searchParams }: { searchParams: 
         </section>
       ) : (
         <ol>
-          {exercicios.map((e, i) => (
+          {exercicios.map((e, i) => {
+            const ordem = i + 1;
+            const feito = ehHoje && treino.feitosHoje.includes(ordem);
+            return (
             <li key={i}>
               <h2>{e.nome}</h2>
               <p>{formatarSeriesReps(e.series, e.repeticoes)}</p>
+              {ehHoje && (
+                <form action={marcarExercicioAction}>
+                  <input type="hidden" name="dia" value={dia} />
+                  <input type="hidden" name="ordem" value={ordem} />
+                  <input type="hidden" name="marcado" value={feito ? "0" : "1"} />
+                  <button type="submit">{feito ? "✔ Feito (desfazer)" : "Marcar como feito"}</button>
+                </form>
+              )}
               {(e.cargaKg !== null || e.descansoSeg !== null) && (
                 <p>
                   {[
@@ -76,9 +93,17 @@ export default async function PaginaMeuTreino({ searchParams }: { searchParams: 
               )}
               {e.observacao && <p style={{ whiteSpace: "pre-line" }}>{e.observacao}</p>}
             </li>
-          ))}
+            );
+          })}
         </ol>
       )}
+
+      {ehHoje && exercicios.length > 0 && (
+        <p role="status">
+          {treino.feitosHoje.length} de {exercicios.length} exercícios feitos
+        </p>
+      )}
+      {marcar === "erro" && <p role="alert">Não foi possível marcar o exercício. Tente de novo.</p>}
 
       {!semTreino && exercicios.length > 0 &&
         (ehHoje ? (

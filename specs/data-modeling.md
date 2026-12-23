@@ -315,6 +315,7 @@ Estimativas para o teto de capacidade de `use-cases` e `architecturem.md` seçã
 |---|---|---|
 | Usuário | Exclusão de conta (UC14) | Transação; cascatas removem o resto. |
 | Vínculo, exercícios | Desvínculo (UC07, UC13) ou exclusão de conta | Cascata; histórico apagado na mesma transação. |
+| Marcações de exercício (`progresso_exercicio`, UC19) | Desvínculo, exclusão de conta do aluno ou do personal | Apagadas junto com as conclusões. Sem chave para `exercicio`: a marcação é validada na leitura (nome e posição devem bater), para que salvar a semana não apague o progresso dos exercícios que não mudaram. |
 | Conclusões | Desvínculo ou exclusão de conta | Transação (desvínculo); cascata (conta do aluno); apagadas na mesma transação quando a conta excluída é do personal, porque não dependem do vínculo. |
 | Códigos antigos | Nunca apagados automaticamente | Mantidos como histórico; não funcionam mais (A3). |
 | Sessões | Ao expirar ou ao sair | Job de limpeza diário, a criar (proposto). |

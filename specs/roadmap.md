@@ -186,6 +186,7 @@ Passo a passo completo: [deploy.md](deploy.md).
 Itens que já foram deixados para depois. Só entram depois da fase 9.
 
 - [x] Copiar o treino de um dia para outros dias (UC17) e a semana de um aluno para outro (UC18), no rascunho do editor, com Desfazer; testes de unidade e de ponta a ponta (`tests/e2e/copiar-treino.spec.ts`). Falta desenhar no Figma
+- [x] Marcar exercícios feitos durante o treino de hoje (UC19): progresso por data, sem concluir o dia; a marcação some se o personal trocar o exercício (`app/tests/integracao/progresso.test.ts`, `app/tests/e2e/progresso.spec.ts`). Falta desenhar no Figma
 
 - [ ] Recuperação de senha por e-mail
 - [ ] Login com Google (exige atualizar `use-cases.md` e registrar ADR antes do código)
@@ -254,3 +255,4 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-22 | Fase 8 (parte do código): Dockerfile em Node 24 só com dependências de produção e checagem de saúde (`/api/saude`), CI no GitHub Actions, script de preparo da VM, teste de fumaça e `specs/deploy.md`. A parte da VM, Coolify e domínio depende de acesso do administrador |
 | 2026-12-22 | Fase 9 preparada: backup no Cloudflare R2 pelo Coolify (ADR-20), scripts de teste de restauração e de checagem mensal, Dependabot, auditoria semanal no CI, `specs/operacao.md` e `specs/incidentes.md`. Backup, restauração e checagem começam depois do deploy (fase 8) |
 | 2026-12-22 | Fase 10: copiar dia e copiar semana de outro aluno (UC17, UC18); item de banco pago marcado como fora de uso desde o ADR-19 |
+| 2026-12-23 | Fase 10: marcar exercícios feitos no treino de hoje (UC19), com migração 002 (`progresso_exercicio`); 12 testes de integração e 6 de ponta a ponta |
