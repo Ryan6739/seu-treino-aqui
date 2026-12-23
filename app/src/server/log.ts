@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 
 // Logs estruturados (uma linha JSON por evento), lidos pelos logs do servidor.
 // Regra: nunca registrar senha, token, cookie, hash ou valores de linhas do banco.
@@ -35,4 +36,12 @@ export function registrarErro(evento: string, erro: unknown, campos: Campos = {}
 /** Um evento normal (ex.: login com sucesso ou bloqueado). */
 export function registrarEvento(evento: string, campos: Campos = {}): void {
   escrever("info", evento, campos);
+}
+
+/**
+ * Referência curta e estável de um nome de usuário para os logs de login.
+ * Permite ver que várias tentativas são da mesma conta sem gravar o nome digitado.
+ */
+export function refUsuario(username: string): string {
+  return createHash("sha256").update(username.trim().toLowerCase()).digest("hex").slice(0, 12);
 }

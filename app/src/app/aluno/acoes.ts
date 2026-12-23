@@ -52,7 +52,8 @@ export async function concluirHojeAction(_estado: EstadoConclusao, _formData: Fo
 export async function desfazerHojeAction(_estado: EstadoConclusao, _formData: FormData): Promise<EstadoConclusao> {
   const aluno = await exigirSessao("ALUNO");
   try {
-    await desfazerHoje(aluno.id);
+    const r = await desfazerHoje(aluno.id);
+    if (!r.ok) return { erro: r.erro };
   } catch (erro) {
     registrarErro("desfazerHoje", erro, { usuarioId: aluno.id });
     return { erro: "Não foi possível desfazer. Tente de novo." };

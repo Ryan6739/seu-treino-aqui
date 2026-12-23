@@ -13,7 +13,7 @@ import {
 } from "../repositorios/acesso";
 import { buscarPorUsername, criarUsuario, type Usuario } from "../repositorios/usuarios";
 import { pool } from "../db/pool";
-import { registrarEvento } from "../log";
+import { refUsuario, registrarEvento } from "../log";
 import { ehDuplicado, emTransacao } from "../db/transacao";
 import { criarCodigoNaTransacao } from "./codigo";
 
@@ -103,7 +103,7 @@ export async function entrar(username: string, senha: string, ip: string): Promi
 
   const chave = `${resultado.data.username.toLowerCase()}|${ip}`;
   if ((await contarFalhasRecentes(chave)) >= LIMITE_FALHAS) {
-    registrarEvento("login_bloqueado", { usuario: resultado.data.username.toLowerCase() });
+    registrarEvento("login_bloqueado", { usuarioRef: refUsuario(resultado.data.username) });
     return { ok: false, erro: MSG_BLOQUEADO, bloqueado: true };
   }
 
@@ -115,7 +115,7 @@ export async function entrar(username: string, senha: string, ip: string): Promi
 
   if (!encontrado || !senhaConfere) {
     await registrarFalha(chave);
-    registrarEvento("login_falhou", { usuario: resultado.data.username.toLowerCase() });
+    registrarEvento("login_falhou", { usuarioRef: refUsuario(resultado.data.username) });
     return { ok: false, erro: MSG_CREDENCIAIS };
   }
 

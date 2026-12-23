@@ -65,6 +65,7 @@ export async function concluirHoje(alunoId: string, dataHoje: string = hojeSP())
 
 /** UC12: desfaz a conclusão de hoje. Dias anteriores nunca são tocados. */
 export async function desfazerHoje(alunoId: string, dataHoje: string = hojeSP()): Promise<ResultadoConclusao> {
+  if (!(await buscarVinculoDoAluno(alunoId))) return { ok: false, erro: MSG_SEM_PERSONAL };
   await apagarConclusao(alunoId, dataHoje);
   return { ok: true };
 }
