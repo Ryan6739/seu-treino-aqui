@@ -38,7 +38,8 @@ CREATE TABLE exercicio (
   carga_kg       NUMERIC(6,2),
   descanso_seg   INT,
   observacao     TEXT,
-  UNIQUE (vinculo_id, dia_semana, ordem)
+  -- A4 / ADR-17: adiável, para permitir reordenar exercícios em transação
+  CONSTRAINT uq_exercicio_ordem UNIQUE (vinculo_id, dia_semana, ordem) DEFERRABLE INITIALLY DEFERRED
 );
 
 CREATE TABLE conclusao (

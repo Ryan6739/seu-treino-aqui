@@ -189,7 +189,7 @@ Nada no banco impede um `UPDATE usuario SET tipo = ...`. A regra "não pode ser 
 
 **Correção proposta:** tornar a restrição `DEFERRABLE INITIALLY DEFERRED`.
 
-**Decisão:** não aplicada, pois o ADR-17 não foi aprovado. A reordenação usa 3 passos com valor temporário dentro de uma transação. Testado com as checagens da A5.
+**Decisão:** aplicada no `001_init.sql` (ADR-17 aprovado): `uq_exercicio_ordem` é `DEFERRABLE INITIALLY DEFERRED`. A reordenação troca as ordens dentro de uma transação, e a restrição é checada só no commit.
 
 ### A5 — Valores negativos e textos vazios aceitos (média)
 Não há `CHECK` para `carga_kg ≥ 0`, `descanso_seg ≥ 0`, `ordem ≥ 1`, nem para `nome` e `repeticoes` não vazios. Hoje o `validacao.ts` tem schemas de cadastro, de login e de dia da semana (`diaSemanaSchema`); os schemas de exercício ainda não existem (roadmap, fase 4). Quando existirem, precisam cobrir estes casos, e o banco deve ser a última barreira de qualquer forma.
@@ -198,7 +198,7 @@ Não há `CHECK` para `carga_kg ≥ 0`, `descanso_seg ≥ 0`, `ordem ≥ 1`, nem
 O PostgreSQL não cria índice automaticamente nas colunas que referenciam outra tabela. Faltam índices em `vinculo.personal_id` (lista de alunos do personal, e cascata ao apagar um personal) e em `sessao.usuario_id` (cascata e encerramento de todas as sessões). A limpeza de `tentativa_login` e de sessões expiradas também precisa de índice por data.
 
 ### A7 — Migração 001 ainda não foi aplicada (informativo)
-Pelo roadmap (fase 1), a migração ainda não foi aplicada no PostgreSQL local nem no Neon. Enquanto isso for verdade, as correções A1 a A6 podem ser feitas **dentro do 001**, sem migração nova. Depois da primeira aplicação, qualquer mudança vai em `002_*.sql`, e o `001` nunca mais é editado.
+Pelo roadmap (fase 1), a migração já foi aplicada no PostgreSQL local, mas ainda não no banco de produção (PostgreSQL no Coolify, na VM do Azure). Enquanto isso for verdade, as correções A1 a A6 podem ser feitas **dentro do 001**, sem migração nova. Depois da primeira aplicação, qualquer mudança vai em `002_*.sql`, e o `001` nunca mais é editado.
 
 ---
 
@@ -303,7 +303,7 @@ Estimativas para o teto de capacidade de `use-cases` e `architecturem.md` seçã
 | `sessao` | Poucas por usuário | Limpa-se ao expirar | Precisa da limpeza (seção 9). |
 | `tentativa_login` | Pequena | Limpa-se a cada dia | Precisa da limpeza. |
 
-**Estimativa de espaço:** cada conclusão ocupa, com o índice, algo perto de 100 bytes. No pior caso, `conclusao` gasta cerca de 350 MB por ano, o que ultrapassa 1 GB em três anos. Com o cenário realista, o limite de 1 GB do Neon dura bem mais.
+**Estimativa de espaço:** cada conclusão ocupa, com o índice, algo perto de 100 bytes. No pior caso, `conclusao` gasta cerca de 350 MB por ano, o que ultrapassa 1 GB em três anos. Com o cenário realista, o crescimento cabe com folga no disco da VM por muitos anos.
 
 **Conclusão de capacidade:** o gargalo é o histórico de conclusões, não o treino. Vale checar o uso mensalmente (já previsto no roadmap, fase 9). Se o crescimento se confirmar, a saída é particionar `conclusao` por ano, o que pode ser feito sem mudar o modelo lógico.
 
@@ -315,7 +315,7 @@ Estimativas para o teto de capacidade de `use-cases` e `architecturem.md` seçã
 |---|---|---|
 | Usuário | Exclusão de conta (UC14) | Transação; cascatas removem o resto. |
 | Vínculo, exercícios | Desvínculo (UC07, UC13) ou exclusão de conta | Cascata; histórico apagado na mesma transação. |
-| Conclusões | Desvínculo ou exclusão de conta | Transação (desvínculo) ou cascata (conta). |
+| Conclusões | Desvínculo ou exclusão de conta | Transação (desvínculo); cascata (conta do aluno); apagadas na mesma transação quando a conta excluída é do personal, porque não dependem do vínculo. |
 | Códigos antigos | Nunca apagados automaticamente | Mantidos como histórico; não funcionam mais (A3). |
 | Sessões | Ao expirar ou ao sair | Job de limpeza diário, a criar (proposto). |
 | Tentativas de login | Após 1 dia | Job de limpeza diário, a criar (proposto). |
@@ -345,7 +345,7 @@ As propostas abaixo mudam o modelo. Pelo processo do roadmap, cada uma vira ADR 
 | Proposta | Rascunho de ADR |
 |---|---|
 | Tipo da conta imutável e tipos de vínculo e conclusão validados no banco | **Aprovado e aplicado no 001.** ADR-16: validar o tipo dos usuários com triggers, além do zod. Motivo: regras de tipo não podem depender só do código. |
-| Restrição de ordem adiável | **Não aprovado.** A reordenação usa 3 passos com valor temporário (A4 não aplicada). ADR-17: `uq_exercicio_ordem` adiável, para permitir reordenar em transação. |
+| Restrição de ordem adiável | **Aprovado e aplicado no 001.** ADR-17: `uq_exercicio_ordem` adiável, para permitir reordenar em transação. |
 | Consulta de vínculo só com códigos ativos | Sem ADR: é correção de comportamento, já previsto em UC05. Entra como teste. |
 | Particionar `conclusao` por ano | Adiado. Só entra se o uso ultrapassar 60% do limite gratuito. |
 
@@ -358,3 +358,4 @@ As propostas abaixo mudam o modelo. Pelo processo do roadmap, cada uma vira ADR 
 | 2026-12-20 | Versão inicial: modelos conceitual, lógico e físico; achados A1 a A7; proposta de correção não aplicada. |
 | 2026-12-20 | v2: revisão cruzada com os demais documentos. Correções: zod de exercício ainda não existe (fase 4); treino apagado por UC07/UC13 (não ADR-9); checagem de uso mensal (não semestral). |
 | 2026-12-21 | Decisões: ADR-16 aprovado e aplicado no 001 (A1, A2); A4 não aplicada, pois o ADR-17 não foi aprovado; A5 e A6 aplicadas no 001 |
+| 2026-12-22 | ADR-17 aprovado: A4 aplicada no 001 (`uq_exercicio_ordem` DEFERRABLE INITIALLY DEFERRED) |

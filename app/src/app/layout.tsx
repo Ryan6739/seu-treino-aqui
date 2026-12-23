@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "Personal & Alunos",
+  title: "Ritmo",
   description: "Treinos semanais entre personal trainers e alunos",
 };
 

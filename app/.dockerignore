@@ -8,3 +8,6 @@ coverage
 *.log
 Dockerfile
 docker-compose.yml
+test-results
+playwright-report
+tests

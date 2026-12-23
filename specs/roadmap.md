@@ -22,9 +22,9 @@
 - [x] Casos de uso (UC01 a UC16) em `specs/use-cases.md`
 - [x] Arquitetura, modelo de dados e rotas em `specs/architecturem.md`
 - [x] Escolha de stack: Next.js + TypeScript, PostgreSQL, Docker
-- [x] Escolha de hospedagem gratuita: Render (site) + Neon (banco)
+- [x] Escolha de hospedagem: VM do Azure com Coolify (site e banco) e domínio na GoDaddy (ADR-19)
 - [x] Modelagem de dados (conceitual, lógica, física e integridade) em `specs/data-modeling.md`
-- [~] Definir o design visual (telas e fluxo) em `specs/design-uxui.md` (rascunho v3.4; pendências na seção 10)
+- [x] Definir o design visual (telas e fluxo) em `specs/design-uxui.md` (v5.0 completo e aplicado no Figma: identidade Ritmo; decisões [R4] valem como padrão até alguém recusar)
 
 ---
 
@@ -39,12 +39,10 @@
 - [x] Helpers testados: código de convite e datas em São Paulo (7 testes)
 - [x] `Dockerfile` (multi-stage) e `docker-compose.yml`
 - [x] Build de produção passa
-- [ ] Subir o PostgreSQL local com `docker-compose` e aplicar a migração de verdade
-- [ ] Construir a imagem Docker e rodar o container localmente
+- [x] Subir o PostgreSQL local com `docker-compose` e aplicar a migração de verdade
+- [x] Construir a imagem Docker e rodar o container localmente (página inicial responde HTTP 200)
 - [x] Inicializar o repositório Git e criar o repositório no GitHub (`Ryan6739/seu-treino-aqui`)
-- [ ] Criar o banco no Neon e guardar a `DATABASE_URL` só no `.env` local
-- [x] Aplicar as correções A1, A2, A5 e A6 no `001_init.sql`, antes da primeira aplicação (ADR-16 aprovado; A4 não aplicada, pois o ADR-17 não foi aprovado)
-- [ ] Testar o esquema em PostgreSQL local: cada `CHECK`, `UNIQUE` e trigger com uma violação que deve falhar
+- [x] Aplicar as correções A1, A2, A4, A5 e A6 no `001_init.sql`, antes da primeira aplicação (ADR-16 e ADR-17 aprovados)
 
 **Definição de pronto:** `docker compose up` sobe app e banco, a migração aplica sem erro e a página inicial responde.
 
@@ -54,18 +52,18 @@
 
 **Meta:** cadastro, login e logout seguros.
 
-- [ ] Repositório de usuários (`repositorios/usuarios.ts`)
-- [ ] Serviço `auth`: cadastro com bcrypt (custo 12) e validação zod
-- [ ] Criação de sessão: token aleatório, hash no banco, cookie `HttpOnly`/`Secure`/`SameSite=Lax`
-- [ ] Rate limit de login (5 tentativas em 15 min, por usuário+IP)
-- [ ] Tela de login: estado de bloqueio temporário (UC16), com botão desabilitado e mensagem "Muitas tentativas..."
-- [ ] Tela de cadastro e Server Action `cadastrar()`
-- [ ] Tela de login e Server Action `entrar()` (mensagem genérica de erro)
-- [ ] Logout (`sair()`) apagando a sessão e o cookie
-- [ ] Sessão expirada (UC15): leva para Entrar com "Sua sessão expirou. Entre novamente." e volta para a tela de origem após entrar
-- [ ] Proteção de rotas: `/personal/*` e `/aluno/*` por papel
-- [ ] Testes: cadastro duplicado, senha curta, senhas que não conferem, login errado, rate limit, acesso sem sessão, sessão expirada
-- [ ] Job diário de limpeza: apagar `tentativa_login` com mais de 1 dia e sessões expiradas (`data-modeling.md`, seção 9)
+- [x] Repositório de usuários (`repositorios/usuarios.ts`)
+- [x] Serviço `auth`: cadastro com bcrypt (custo 12) e validação zod
+- [x] Criação de sessão: token aleatório, hash no banco, cookie `HttpOnly`/`Secure`/`SameSite=Lax`
+- [x] Rate limit de login (5 tentativas em 15 min, por usuário+IP)
+- [x] Tela de login: estado de bloqueio temporário (UC16), com botão desabilitado e mensagem "Muitas tentativas..."
+- [x] Tela de cadastro e Server Action `cadastrar()`
+- [x] Tela de login e Server Action `entrar()` (mensagem genérica de erro)
+- [x] Logout (`sair()`) apagando a sessão e o cookie
+- [x] Sessão expirada (UC15): leva para Entrar com "Sua sessão expirou. Entre novamente." e volta para a tela de origem após entrar
+- [x] Proteção de rotas: `/personal/*` e `/aluno/*` por papel
+- [ ] Testes: cadastro duplicado, senha curta, senhas que não conferem, login errado, rate limit, acesso sem sessão, sessão expirada (`tests/integracao/acesso.test.ts`, escritos e ainda **não executados**: precisam do PostgreSQL local; os testes unitários passam)
+- [~] Job diário de limpeza: apagar `tentativa_login` com mais de 1 dia e sessões expiradas (`data-modeling.md`, seção 9). Script `npm run limpar` pronto; agendamento diário fica para a fase 8
 
 **Definição de pronto:** um visitante cria conta, entra, sai, e não consegue abrir a área do outro papel.
 
@@ -75,12 +73,12 @@
 
 **Meta:** o personal compartilha o código, vê os alunos e remove vínculos.
 
-- [ ] Gerar código de convite ao cadastrar personal (`XXXX-XXXX`)
-- [ ] Tela "Meu código" com botão copiar
-- [ ] Regenerar código em transação (desativa o antigo)
-- [ ] Lista de alunos com dias concluídos na semana
-- [ ] Desvincular aluno em transação (apaga vínculo, exercícios e conclusões)
-- [ ] Testes de regra: um código ativo por personal; desvincular apaga o histórico
+- [x] Gerar código de convite ao cadastrar personal (`XXXX-XXXX`), na mesma transação do cadastro; guardado sem hífen
+- [x] Tela "Meu código" com Copiar e Compartilhar (F9); conta antiga sem código ganha um ao abrir a tela
+- [x] Regenerar código em transação (desativa o antigo), com confirmação (F8)
+- [x] Lista de alunos com "X de Y dias" da semana (design 10.3), ordem alfabética e busca acima de 8 alunos
+- [x] Desvincular aluno em transação (apaga vínculo, exercícios e conclusões), com confirmação
+- [x] Testes de regra: um código ativo por personal (inclusive com regenerações simultâneas); desvincular apaga o histórico; IDOR ao desvincular (`tests/integracao/personal.test.ts`)
 
 **Definição de pronto:** personal gera código, aluno (simulado) usa o código, e o personal vê e remove o aluno.
 
@@ -90,12 +88,12 @@
 
 **Meta:** o personal monta a semana de cada aluno.
 
-- [ ] Tela "Treino do aluno" (visão do personal) com os 7 dias da semana
-- [ ] Criar, editar, excluir exercícios de um dia
-- [ ] Reordenar exercícios em transação, com trocas em 3 passos usando valor temporário (ADR-17 não aprovado; ver `data-modeling.md`, seção 11)
-- [ ] Validação: nome, séries e repetições obrigatórios; carga e descanso opcionais; os schemas zod cobrem os limites da modelagem (carga e descanso ≥ 0, ordem ≥ 1, textos não vazios; A5)
-- [ ] Histórico de conclusões do aluno (semana atual e anteriores)
-- [ ] Testes de autorização: personal não edita treino de aluno de outro personal (IDOR)
+- [x] Tela "Treino do aluno" (visão do personal) com os 7 dias da semana, resumo da semana e rascunho guardado no navegador (F4)
+- [x] Criar, editar, excluir exercícios de um dia (remover com Desfazer; "Salvar e adicionar outro")
+- [x] Reordenar exercícios em transação (botões ↑ ↓; salvar troca a semana inteira, ADR-18; a restrição adiável do ADR-17 continua no banco). Arrastar pela alça fica para quando houver estilo visual
+- [x] Validação: nome, séries e repetições obrigatórios; carga e descanso opcionais; os schemas zod cobrem os limites da modelagem (carga e descanso ≥ 0, ordem ≥ 1, textos não vazios; A5)
+- [x] Histórico de conclusões do aluno (semana atual e anteriores, 8 semanas por vez com "Carregar mais")
+- [x] Testes de autorização: personal não edita treino de aluno de outro personal (IDOR) (`tests/integracao/treino.test.ts`, com conflito de versão e salvamentos simultâneos)
 
 **Definição de pronto:** personal monta uma semana completa e reordena os exercícios sem afetar outros dias.
 
@@ -105,13 +103,13 @@
 
 **Meta:** o aluno vincula, vê o treino do dia e marca a conclusão.
 
-- [ ] Tela "Vincular personal" com código e confirmação do nome do personal
-- [ ] Vínculo único por aluno (teste de corrida: dois personais, um aluno)
-- [ ] Vincular aceita só códigos ativos (A3), com teste de regressão: código regenerado não vincula ninguém
-- [ ] Tela "Meu treino" abrindo direto no dia de hoje, com abas dos outros dias
-- [ ] "Concluir treino" e "Desfazer" só para o dia atual, com data definida pelo servidor
-- [ ] Desvincular do personal (UC13)
-- [ ] Mensagens de estado: sem personal, sem treino, dia de descanso
+- [x] Tela "Vincular personal" com código e confirmação do nome de usuário do personal (campo que formata sozinho; limite de 10 códigos errados em 15 min por aluno)
+- [x] Vínculo único por aluno (teste de corrida: dois personais, um aluno)
+- [x] Vincular aceita só códigos ativos (A3), com teste de regressão: código regenerado não vincula ninguém
+- [x] Tela "Meu treino" abrindo direto no dia de hoje, com abas dos outros dias
+- [x] "Concluir treino" e "Desfazer" só para o dia atual, com data definida pelo servidor (dia de descanso não tem Concluir)
+- [x] Desvincular do personal (UC13), na página `/perfil`
+- [x] Mensagens de estado: sem personal, sem treino, dia de descanso (testes em `tests/integracao/aluno.test.ts`)
 
 **Definição de pronto:** aluno entra, vincula, vê o treino de hoje, marca como feito e desfaz no mesmo dia.
 
@@ -121,10 +119,10 @@
 
 **Meta:** o usuário controla os próprios dados.
 
-- [ ] Página `/perfil` com sair, desvincular e excluir conta
-- [ ] Exclusão exige senha atual e digitar "EXCLUIR"
-- [ ] Exclusão em transação; cascatas removem o restante
-- [ ] Teste: após excluir, a sessão deixa de valer e os dados somem do banco
+- [x] Página `/perfil` com sair, desvincular e excluir conta (zona de risco leva à tela própria `/perfil/excluir`, design F7)
+- [x] Exclusão exige senha atual e digitar "EXCLUIR" (aceita minúsculas e espaços nas pontas; 5 senhas erradas bloqueiam por um tempo)
+- [x] Exclusão em transação; cascatas removem o restante (personal: as conclusões dos alunos dele são apagadas na mesma transação, porque não dependem do vínculo)
+- [x] Teste: após excluir, a sessão deixa de valer e os dados somem do banco (`tests/integracao/conta.test.ts`)
 
 **Definição de pronto:** a conta some por completo e nenhuma sessão antiga consegue acessar nada.
 
@@ -134,12 +132,12 @@
 
 **Meta:** garantir que o sistema é seguro antes de abrir para usuários reais.
 
-- [ ] Suíte de testes de autorização cobrindo todas as rotas da seção 5 da arquitetura
-- [ ] Testes de integração dos triggers de tipo e de imutabilidade (A1, A2)
-- [ ] Testes end-to-end (Playwright) dos fluxos principais: cadastro → vínculo → treino → conclusão
-- [ ] Revisão dos cabeçalhos de segurança e do cookie em produção
-- [ ] Revisão de logs: nenhuma senha ou token registrado
-- [ ] Revisão de acessibilidade (labels, contraste, teclado)
+- [x] Suíte de testes de autorização cobrindo todas as rotas da seção 5 da arquitetura (`tests/e2e/autorizacao.spec.ts` por HTTP; `tests/unit/acoes-protegidas.test.ts` garante que toda ação confere a sessão)
+- [x] Testes de integração dos triggers de tipo e de imutabilidade (A1, A2), mais cada `CHECK`, `UNIQUE`, a ordem adiável (A4) e as cascatas (`tests/integracao/esquema.test.ts`)
+- [x] Testes end-to-end (Playwright) dos fluxos principais: cadastro → vínculo → treino → conclusão, no celular e no desktop (`npm run test:e2e`)
+- [x] Revisão dos cabeçalhos de segurança e do cookie em produção (CSP, HSTS, sem `X-Powered-By`; cookie conferido em teste)
+- [x] Revisão de logs: nenhuma senha ou token registrado (`server/log.ts`: erros e logins em JSON, sem `detail` do banco)
+- [~] Revisão de acessibilidade (labels, contraste, teclado): axe sem violações nas 11 telas e teclado testado; contraste fica para quando as telas tiverem o visual do design
 - [ ] Teste em celular real (o aluno usa majoritariamente o celular)
 
 **Definição de pronto:** todos os testes passam e a lista de riscos da seção 12 da arquitetura foi revisada.
@@ -148,16 +146,26 @@
 
 ## Fase 8 — Deploy
 
-**Meta:** o sistema rodando na internet, de graça.
+**Meta:** o sistema rodando na internet, no domínio próprio, com HTTPS.
 
-- [ ] Pipeline: push na branch principal → testes → build da imagem → deploy
-- [ ] Criar o Web Service no Render (ambiente Docker, plano Free) apontando para o GitHub
-- [ ] Configurar no Render: `DATABASE_URL` (Neon, com `sslmode=require`), `NODE_ENV`, `TZ`
-- [ ] Primeiro deploy e teste de fumaça (cadastro, login, logout)
-- [ ] Confirmar o limite gratuito de armazenamento do Neon e a janela de restauração
-- [ ] Comunicar aos usuários que a primeira visita pode demorar cerca de 1 minuto
+- [x] Domínio comprado na GoDaddy
+- [x] VM do Azure criada e ligada (Ubuntu, IP `20.115.60.80`)
+- [ ] IP público estático na VM (Azure)
+- [ ] Acesso SSH à VM confirmado (porta 22 liberada para o IP do administrador)
+- [ ] Grupo de segurança de rede: 22 e 8000 só para o IP do administrador; 80 e 443 públicas; 5432 fechada
+- [ ] Atualizações automáticas de segurança do Ubuntu, e SSH só por chave (script pronto: `infra/preparar-vm.sh`)
+- [ ] Instalar o Coolify na VM e criar a conta de administrador
+- [ ] Criar o PostgreSQL 16 no Coolify, sem porta pública
+- [ ] Criar a aplicação no Coolify a partir do GitHub (diretório `app`, Dockerfile) com `DATABASE_URL`, `NODE_ENV` e `TZ`
+- [ ] Apontar o domínio no GoDaddy (registros A de `@` e `www`) e ativar o HTTPS no Coolify
+- [ ] Deploy automático a cada push na `main` (webhook do GitHub)
+- [~] Testes unitários e de integração passam antes de cada publicação (manual ou GitHub Actions): `.github/workflows/ci.yml` pronto (unidade, integração, ponta a ponta e imagem Docker); falta enviar ao GitHub e proteger a `main` (`specs/deploy.md`, passo 8)
+- [ ] Primeiro deploy e teste de fumaça pelo domínio (cadastro, login, logout) (teste pronto: `npm run test:fumaca`, validado localmente)
+- [ ] Alerta de orçamento no Azure para a VM
 
-**Definição de pronto:** a URL pública funciona e o fluxo de cadastro a logout passa em produção.
+Passo a passo completo: [deploy.md](deploy.md).
+
+**Definição de pronto:** a URL do domínio funciona com HTTPS e o fluxo de cadastro a logout passa em produção.
 
 ---
 
@@ -165,9 +173,9 @@
 
 **Meta:** manter o sistema funcionando sem surpresas.
 
-- [ ] Exportação diária do banco (`pg_dump`) guardada fora do Neon, com retenção de 14 dias
+- [ ] Exportação diária do banco (`pg_dump`) guardada fora da VM, com retenção de 14 dias
 - [ ] Teste de restauração mensal, em um projeto de teste
-- [ ] Checagem mensal do uso dentro dos limites gratuitos (Neon e Render)
+- [ ] Checagem mensal: disco e custo da VM no Azure, e versões do Ubuntu, Coolify e PostgreSQL
 - [ ] Checklist de atualização de dependências (mensal) e de vulnerabilidades (`npm audit`)
 - [ ] Registro de incidentes simples em `specs/incidentes.md` (quando houver)
 
@@ -213,10 +221,10 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 - Mudança de regra de negócio: atualizar `use-cases.md` antes do código.
 
 ### Riscos a acompanhar
-- **Limite gratuito** do Neon e do Render (checagem mensal).
-- **Site dormindo** e a percepção de lentidão pelos usuários.
+- **Disco e custo da VM** (checagem mensal).
+- **Queda da VM** (ponto único de falha): backup fora dela e passo a passo de restauração escrito.
 - **Perda de dados**: confirmar que a exportação diária está rodando.
-- **Mudança nos planos gratuitos** de terceiros: revisar a hospedagem se algum deixar de ser gratuito.
+- **Mudança de preço** da VM ou do domínio: revisar a hospedagem se o custo sair do previsto.
 
 ---
 
@@ -231,3 +239,14 @@ Itens que já foram deixados para depois. Só entram depois da fase 9.
 | 2026-12-20 | Revisão cruzada dos documentos: UC15/UC16 incluídos na arquitetura e nas tarefas da fase 2; design visual marcado como em andamento; regra de usuário sem diferenciar maiúsculas incluída no UC01 |
 | 2026-12-21 | Revisão do roadmap: removido `COPY public` do Dockerfile (a pasta não existe); casos de uso ajustados para UC01 a UC16; versão do design corrigida para v3.4 |
 | 2026-12-21 | ADR-16 aprovado (triggers de tipo); ADR-17 não aprovado (reordenação em 3 passos); correções A1, A2, A5 e A6 aplicadas no `001_init.sql` |
+| 2026-12-22 | ADR-17 aprovado: restrição `uq_exercicio_ordem` adiável aplicada no `001_init.sql` (A4); tarefa de reordenação da fase 4 atualizada |
+| 2026-12-22 | Design atualizado para v4.0 (revisão completa de UX/UI) |
+| 2026-12-22 | Design v4.0 aplicado no Figma; documento de design em v4.1 |
+| 2026-12-22 | Design v5.0: identidade visual definida (nome Ritmo, Space Grotesk + Inter, paleta lima); design completo |
+| 2026-12-22 | Fase 3 implementada: código de convite, Meu código, Meus alunos e desvincular; 13 testes de integração novos passando em PostgreSQL local temporário |
+| 2026-12-22 | Fase 4 implementada: treino do aluno (salvar semana inteira, ADR-18), validação dos exercícios e histórico; 16 testes de integração novos |
+| 2026-12-22 | Fase 5 implementada: vincular (com limite de tentativas), meu treino, concluir e desfazer, desvincular do personal e página `/perfil` (sem excluir conta); 22 testes de integração novos |
+| 2026-12-22 | Fase 6 implementada: excluir conta com senha e "EXCLUIR", zona de risco no Perfil e aviso "Sua conta foi excluída."; 9 testes de integração novos |
+| 2026-12-22 | Hospedagem trocada para a VM do Azure com Coolify (ADR-19): Render e Neon saem do plano; Fase 8 reescrita. Retirados da fase 1 os itens de criar o banco no Neon e de testar o esquema |
+| 2026-12-22 | Fase 7: testes do esquema, matriz de autorização por HTTP, Playwright (fluxos e acessibilidade), CSP e HSTS, logs estruturados sem dados sensíveis; aluno de outro personal agora recebe 404 de verdade. Faltam contraste (depende do visual) e teste em celular real |
+| 2026-12-22 | Fase 8 (parte do código): Dockerfile em Node 24 só com dependências de produção e checagem de saúde (`/api/saude`), CI no GitHub Actions, script de preparo da VM, teste de fumaça e `specs/deploy.md`. A parte da VM, Coolify e domínio depende de acesso do administrador |

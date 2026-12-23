@@ -7,8 +7,12 @@
     "build": "next build",
     "start": "next start",
     "migrar": "node scripts/migrar.mjs",
+    "limpar": "node scripts/limpar.mjs",
+    "test:integracao": "vitest run --config vitest.integracao.config.mts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:fumaca": "playwright test --config playwright.fumaca.config.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -20,6 +24,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",

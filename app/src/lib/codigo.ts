@@ -22,3 +22,23 @@ export function codigoValido(entrada: string): boolean {
   const limpo = normalizarCodigo(entrada);
   return limpo.length === TAMANHO && [...limpo].every((c) => ALFABETO.includes(c));
 }
+
+/** Formata um código guardado (8 caracteres) para exibição: XXXX-XXXX. */
+export function formatarCodigo(codigo: string): string {
+  const limpo = normalizarCodigo(codigo);
+  return `${limpo.slice(0, 4)}-${limpo.slice(4)}`;
+}
+
+/**
+ * Formata enquanto o aluno digita (design F3): maiúsculas, só letras e números,
+ * hífen depois do 4º caractere, no máximo 8 caracteres.
+ */
+export function formatarDigitacao(entrada: string): string {
+  const limpo = entrada.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, TAMANHO);
+  return limpo.length > 4 ? `${limpo.slice(0, 4)}-${limpo.slice(4)}` : limpo;
+}
+
+/** Se o texto tem letra ou número que nunca aparece num código (0, O, 1, I, L). */
+export function temCaractereAmbiguo(entrada: string): boolean {
+  return /[01OIL]/.test(normalizarCodigo(entrada));
+}

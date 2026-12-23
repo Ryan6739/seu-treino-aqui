@@ -1,4 +1,4 @@
-# Desenvolvimento local: app + PostgreSQL. Não usado em produção (lá vale o Neon).
+# Desenvolvimento local: app + PostgreSQL. Não usado em produção (lá vale o banco do Coolify, na VM).
 services:
   banco:
     image: postgres:16-alpine
@@ -6,8 +6,9 @@ services:
       POSTGRES_DB: personal_trainer
       POSTGRES_USER: usuario
       POSTGRES_PASSWORD: senha
+    # Só na máquina local: nunca publicar o banco na rede
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - dados:/var/lib/postgresql/data
 
@@ -20,7 +21,7 @@ services:
       NODE_ENV: production
       TZ: America/Sao_Paulo
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
 
 volumes:
   dados:

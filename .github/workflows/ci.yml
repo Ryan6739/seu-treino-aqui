@@ -1,0 +1,96 @@
+# Testes a cada push e pull request; publicação no Coolify só se tudo passar (roadmap, fase 8).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  testes:
+    name: Testes (unidade, integração e ponta a ponta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ritmo
+          POSTGRES_PASSWORD: ritmo
+          POSTGRES_DB: ritmo_teste
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ritmo -d ritmo_teste"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Banco descartável do próprio job; os testes apagam as tabelas
+      DATABASE_URL_TESTE: postgres://ritmo:ritmo@localhost:5432/ritmo_teste
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Migração no banco de teste
+        run: npm run migrar
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL_TESTE }}
+      - run: npm run test:integracao
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Relatório do Playwright (só se falhar)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright
+          path: app/test-results
+          retention-days: 7
+
+  imagem:
+    name: Imagem Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir a imagem de produção
+        run: docker build -t ritmo:ci .
+
+  publicar:
+    name: Publicar no Coolify
+    # Só na main, só depois de testes e imagem passarem
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [testes, imagem]
+    runs-on: ubuntu-latest
+    # Este job não baixa o código, então não existe a pasta app
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Chamar o webhook de deploy do Coolify
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_WEBHOOK" ] || [ -z "$COOLIFY_TOKEN" ]; then
+            echo "Segredos COOLIFY_WEBHOOK e COOLIFY_TOKEN ainda não configurados: nada publicado."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_WEBHOOK"

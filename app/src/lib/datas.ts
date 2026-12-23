@@ -25,3 +25,14 @@ export function inicioDaSemana(dataIso: string): string {
   const base = Date.UTC(ano, mes - 1, d - (dia - 1));
   return new Date(base).toISOString().slice(0, 10);
 }
+
+/** Soma (ou subtrai) dias a uma data YYYY-MM-DD. */
+export function somarDias(dataIso: string, dias: number): string {
+  const [ano, mes, d] = dataIso.split("-").map(Number);
+  return new Date(Date.UTC(ano, mes - 1, d + dias)).toISOString().slice(0, 10);
+}
+
+/** Domingo da semana que contém a data informada (YYYY-MM-DD). */
+export function fimDaSemana(dataIso: string): string {
+  return somarDias(inicioDaSemana(dataIso), 6);
+}

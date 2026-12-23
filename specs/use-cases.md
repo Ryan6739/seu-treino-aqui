@@ -82,7 +82,7 @@ marcando quando concluiu.
 - **Ator:** Personal
 - **Fluxo principal:**
   1. Personal acessa "Meus alunos".
-  2. Sistema lista os alunos vinculados com: nome e quantos treinos concluiu **na semana atual**
+  2. Sistema lista os alunos vinculados com: nome de usuário e quantos treinos concluiu **na semana atual**
      (ex.: "3 de 4 dias").
   3. Personal clica em um aluno para montar/editar o treino (UC08).
 - **Fluxo alternativo:** sem alunos → mensagem orientando a compartilhar o código.
@@ -124,7 +124,7 @@ marcando quando concluiu.
 - **Fluxo principal:**
   1. Ao entrar, aluno sem vínculo vê a tela "Vincular personal".
   2. Digita o código recebido.
-  3. Sistema valida e mostra o nome do personal para confirmação.
+  3. Sistema valida e mostra o nome de usuário do personal para confirmação (não existe campo de nome).
   4. Aluno confirma e o vínculo é criado.
 - **Fluxos alternativos:**
   - Código inválido → "Código não encontrado".
