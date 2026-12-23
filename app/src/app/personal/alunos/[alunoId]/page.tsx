@@ -25,11 +25,9 @@ export default async function PaginaTreinoDoAluno({
   const diaPedido = diaSemanaSchema.safeParse(dia);
 
   return (
-    <main>
-      <p>
-        <Link href="/personal/alunos">← Meus alunos</Link>
-      </p>
-      <h1>Treino de {treino.username}</h1>
+    <main className="pagina pagina--com-nav pagina--largo">
+      <Link href="/personal/alunos" className="link-voltar">← Meus alunos</Link>
+      <h1 className="titulo-tela" style={{ marginTop: 8 }}>{treino.username}</h1>
       <EditorTreino
         // A chave recria o editor quando a versão salva muda (ex.: depois de recarregar)
         key={treino.versao}

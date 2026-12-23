@@ -36,43 +36,60 @@ export default async function PaginaHistorico({
   const diasAtuais = new Set(atual.datas.map(diaSemana));
 
   return (
-    <main>
-      <p>
-        <Link href={`/personal/alunos/${historico.alunoId}`}>← Treino de {historico.username}</Link>
-      </p>
-      <h1>Histórico de {historico.username}</h1>
+    <main className="pagina pagina--com-nav pagina--largo">
+      <Link href={`/personal/alunos/${historico.alunoId}`} className="link-voltar">
+        ← Treino de {historico.username}
+      </Link>
+      <h1 className="titulo-tela" style={{ marginTop: 8 }}>Histórico de {historico.username}</h1>
 
-      <section aria-labelledby="titulo-atual">
-        <h2 id="titulo-atual">
-          Esta semana ({diaMes(atual.inicio)} a {diaMes(atual.fim)})
+      <section aria-labelledby="titulo-atual" className="cartao" style={{ marginTop: 24 }}>
+        <h2 id="titulo-atual" className="titulo-cartao">
+          Semana atual · {diaMes(atual.inicio)} a {diaMes(atual.fim)}
         </h2>
-        <ul>
-          {SIGLAS_DIAS.map((sigla, i) => (
-            <li key={sigla} aria-label={`${NOMES_DIAS[i]}: ${diasAtuais.has(i + 1) ? "concluído" : "não concluído"}`}>
-              {sigla} {diasAtuais.has(i + 1) ? "✔" : "–"}
-            </li>
-          ))}
+        <ul className="historico-dias">
+          {SIGLAS_DIAS.map((sigla, i) => {
+            const concluido = diasAtuais.has(i + 1);
+            return (
+              <li
+                key={sigla}
+                className={concluido ? "historico-dia historico-dia--concluido" : "historico-dia"}
+                aria-label={`${NOMES_DIAS[i]}: ${concluido ? "concluído" : "pendente"}`}
+              >
+                <span className="historico-dia__nome">{NOMES_DIAS[i]}</span>
+                <span>{concluido ? "✔ Concluído" : "Pendente"}</span>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
-      <section aria-labelledby="titulo-anteriores">
-        <h2 id="titulo-anteriores">Semanas anteriores</h2>
+      <section aria-labelledby="titulo-anteriores" style={{ marginTop: 32 }}>
+        <h2 id="titulo-anteriores" className="titulo-cartao">Semanas anteriores</h2>
         {historico.anteriores.length === 0 ? (
-          <p>Nenhuma conclusão nas semanas anteriores.</p>
+          <p className="texto-secundario">Nenhuma conclusão nas semanas anteriores.</p>
         ) : (
-          <ul>
+          <ul className="lista-alunos" style={{ marginTop: 12 }}>
             {historico.anteriores.map((s) => (
-              <li key={s.inicio}>
-                <strong>
-                  {diaMes(s.inicio)} a {diaMes(s.fim)}
-                </strong>{" "}
-                · {diasConcluidosTexto(s.datas.length)}: {s.datas.map((d) => `${SIGLAS_DIAS[diaSemana(d) - 1]} ${diaMes(d)}`).join(", ")}
+              <li key={s.inicio} className="cartao">
+                <strong className="aluno-linha__nome">
+                  Semana de {diaMes(s.inicio)} a {diaMes(s.fim)}
+                </strong>
+                <p className="texto-secundario" style={{ margin: "4px 0 0", color: "var(--primary)" }}>
+                  {diasConcluidosTexto(s.datas.length)}
+                </p>
+                <p className="texto-secundario" style={{ margin: "4px 0 0" }}>
+                  {s.datas.map((d) => `${SIGLAS_DIAS[diaSemana(d) - 1]} ${diaMes(d)}`).join(", ")}
+                </p>
               </li>
             ))}
           </ul>
         )}
         {historico.temMais && (
-          <Link href={`/personal/alunos/${historico.alunoId}/historico?semanas=${semanas + SEMANAS_POR_PAGINA}`}>
+          <Link
+            href={`/personal/alunos/${historico.alunoId}/historico?semanas=${semanas + SEMANAS_POR_PAGINA}`}
+            className="botao botao--secundario botao--largo"
+            style={{ marginTop: 16 }}
+          >
             Carregar mais
           </Link>
         )}

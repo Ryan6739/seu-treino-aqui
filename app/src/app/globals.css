@@ -721,3 +721,541 @@ body {
     max-width: 720px;
   }
 }
+
+/* ===== Área do personal ===== */
+
+.pagina--largo {
+  max-width: 880px;
+}
+
+.area-personal main,
+.area-personal .pagina {
+  max-width: 880px;
+}
+
+.logo--pequeno {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.nav-personal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.nav-personal__marca {
+  display: none;
+}
+
+.avatar--pequeno {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* Lista de alunos */
+.lista-alunos {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+/* Celular: avatar | nome + resumo / barra | menu. Desktop: uma linha com o botão "Abrir treino". */
+.aluno-linha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "avatar nome resumo menu"
+    "avatar barra barra menu";
+  align-items: center;
+  gap: 6px 12px;
+  position: relative;
+}
+
+.aluno-linha__info {
+  display: contents;
+}
+
+.aluno-linha > .avatar {
+  grid-area: avatar;
+}
+
+.aluno-linha__nome {
+  grid-area: nome;
+}
+
+.aluno-linha__resumo {
+  grid-area: resumo;
+}
+
+.aluno-linha progress,
+.aluno-linha > .aluno-linha__info > .texto-secundario {
+  grid-area: barra;
+}
+
+.aluno-linha > .menu {
+  grid-area: menu;
+}
+
+.aluno-linha__abrir {
+  display: none;
+}
+
+.aluno-linha__nome {
+  min-width: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aluno-linha__resumo {
+  color: var(--primary);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+progress {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--surface2);
+}
+
+progress::-webkit-progress-value {
+  background: var(--primary);
+}
+
+progress::-moz-progress-bar {
+  background: var(--primary);
+}
+
+.estado-vazio {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.link-voltar {
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.link--sublinhado {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Menu "⋯" (details/summary sem JS) */
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  list-style: none;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu summary:hover,
+.menu[open] summary {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.menu__conteudo {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  z-index: 10;
+  min-width: 180px;
+  display: grid;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 32px #000a;
+}
+
+.menu__item {
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menu__item:hover {
+  background: var(--surface);
+}
+
+.menu__item--perigo {
+  color: var(--danger);
+}
+
+.botao-icone {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao-icone:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.botao--largo {
+  width: 100%;
+}
+
+.botao--texto {
+  background: none;
+  border: 0;
+  color: var(--primary);
+  font: inherit;
+  padding: 4px 8px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.botao--primario:disabled,
+.botao--secundario:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Chips de dia: marcado com aria-pressed */
+.dia[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.dia span {
+  color: inherit;
+}
+
+/* Editor de treino */
+.exercicio {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
+
+.exercicio__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exercicio__nome {
+  font-family: var(--fonte-titulo);
+  font-size: 17px;
+}
+
+.exercicio__series {
+  margin: 0;
+  color: var(--primary);
+  font-family: var(--fonte-titulo);
+  font-size: 15px;
+}
+
+.exercicio__detalhes {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.exercicio__ordem {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.descanso {
+  color: var(--muted);
+  margin: 0;
+}
+
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atalho {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-campo);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.atalho[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.acoes-formulario {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.campo textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  border-radius: var(--raio-campo);
+  border: 1px solid var(--border-campo);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.campo textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Bottom sheet do formulário de exercício */
+.folha {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  padding: 16px 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.folha::backdrop {
+  background: var(--overlay);
+}
+
+.folha .formulario {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .folha {
+    margin: auto;
+    border-radius: 20px;
+  }
+}
+
+/* Aviso com "Desfazer" */
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 96px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px #000a;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Barra "Alterações não salvas" acima da navegação */
+.barra-alteracoes {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 72px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.barra-alteracoes__texto {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.barra-alteracoes .erro {
+  flex-basis: 100%;
+}
+
+.pagina--com-nav:has(.barra-alteracoes) {
+  padding-bottom: 180px;
+}
+
+@media (min-width: 1024px) {
+  .barra-alteracoes {
+    bottom: 0;
+    left: 240px;
+    justify-content: flex-end;
+  }
+
+  .nav-personal__marca {
+    display: flex;
+  }
+
+  .toast {
+    bottom: 32px;
+  }
+
+  .lista-exercicios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aluno-linha {
+    grid-template-columns: auto minmax(0, 1fr) minmax(120px, 200px) auto auto auto;
+    grid-template-areas: "avatar nome barra resumo abrir menu";
+  }
+
+  .aluno-linha__abrir {
+    display: inline-flex;
+    grid-area: abrir;
+  }
+}
+
+/* Desktop: navegação lateral fixa do personal */
+@media (min-width: 1024px) {
+  .area-personal {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+
+  .area-personal > .nav-personal {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 4px;
+    padding: 24px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    bottom: auto;
+    width: auto;
+    margin: 0;
+  }
+
+  .area-personal > .nav-personal .nav-personal__marca {
+    display: grid;
+    gap: 4px;
+    padding: 0 12px 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .area-personal > .nav-personal .nav-inferior__item {
+    justify-items: start;
+    text-align: left;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .area-personal > main,
+  .area-personal > .pagina {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 32px 40px;
+  }
+
+  .area-personal > .pagina--com-nav {
+    max-width: none;
+  }
+}
+
+/* Código de convite, histórico e compartilhamento */
+.codigo-convite {
+  margin: 16px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--primary);
+  word-break: break-all;
+}
+
+.compartilhar {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.historico-dias {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.historico-dia {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.historico-dia--concluido {
+  color: var(--primary);
+}
+
+.historico-dia__nome {
+  color: var(--text);
+}

@@ -18,14 +18,17 @@ export default async function PaginaMeusAlunos({
   const alunos = await listarAlunos(personal.id);
 
   return (
-    <main>
-      <h1>Meus alunos</h1>
+    <main className="pagina pagina--com-nav pagina--largo">
+      <p className="texto-secundario">{personal.username} · Personal</p>
+      <h1 className="titulo-tela">Meus alunos</h1>
 
-      {desvinculado && /^[a-zA-Z0-9_.]{3,30}$/.test(desvinculado) && <p role="status">{desvinculado} foi desvinculado.</p>}
+      {desvinculado && /^[a-zA-Z0-9_.]{3,30}$/.test(desvinculado) && (
+        <p role="status" className="aviso" style={{ marginTop: 16 }}>{desvinculado} foi desvinculado.</p>
+      )}
 
       {alunos.length === 0 ? (
-        <section>
-          <p>Nenhum aluno ainda. Compartilhe seu código para começar.</p>
+        <section className="estado-vazio">
+          <p className="texto-secundario">Nenhum aluno ainda. Compartilhe seu código para começar.</p>
           <CompartilharCodigo codigo={await obterCodigo(personal.id)} />
         </section>
       ) : (

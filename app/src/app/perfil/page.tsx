@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exigirSessao } from "@/server/guardas";
 import { personalDoAluno } from "@/server/servicos/vinculo";
 import { NavegacaoAluno } from "../aluno/navegacao-aluno";
+import { NavegacaoPersonal } from "../aluno/navegacao-personal";
 import { sairAction } from "../acoes-acesso";
 import { BotaoComConfirmacao } from "../componentes/botao-com-confirmacao";
 import { desvincularPersonalAction } from "./acoes";
@@ -14,15 +15,8 @@ export default async function PaginaPerfil() {
   const ehAluno = usuario.tipo === "ALUNO";
   const personal = ehAluno ? await personalDoAluno(usuario.id) : null;
 
-  return (
-    <main className={ehAluno ? "pagina pagina--com-nav" : "pagina"}>
-      {!ehAluno && (
-        <nav aria-label="Principal" className="link-linha">
-          <Link href="/personal/alunos" className="link">Meus alunos</Link>
-          <Link href="/personal/codigo" className="link">Meu código</Link>
-        </nav>
-      )}
-
+  const conteudo = (
+    <main className={ehAluno ? "pagina pagina--com-nav" : "pagina pagina--com-nav pagina--largo"}>
       <h1 className="titulo-tela">Perfil</h1>
 
       <div className="cartao perfil-cabecalho">
@@ -38,7 +32,7 @@ export default async function PaginaPerfil() {
 
       <div className="acoes-perfil">
         <form action={sairAction}>
-          <button type="submit" className="botao botao--secundario">Sair</button>
+          <button type="submit" className="botao botao--secundario botao--largo">Sair</button>
         </form>
 
         {personal && (
@@ -63,8 +57,22 @@ export default async function PaginaPerfil() {
         </p>
         <Link href="/perfil/excluir" className="botao botao--contorno-perigo">Excluir minha conta</Link>
       </section>
-
-      {ehAluno && <NavegacaoAluno comPersonal={Boolean(personal)} />}
     </main>
+  );
+
+  // Cada tipo de usuário tem a sua navegação; o perfil não passa pelos layouts de /aluno nem de /personal
+  if (ehAluno) {
+    return (
+      <div className="area-aluno">
+        {conteudo}
+        <NavegacaoAluno comPersonal={Boolean(personal)} />
+      </div>
+    );
+  }
+  return (
+    <div className="area-personal">
+      {conteudo}
+      <NavegacaoPersonal username={usuario.username} />
+    </div>
   );
 }
