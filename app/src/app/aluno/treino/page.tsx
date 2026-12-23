@@ -31,7 +31,7 @@ export default async function PaginaMeuTreino({ searchParams }: { searchParams: 
   const diasComTreino = treino.semana.filter((d) => d.length > 0).length;
 
   return (
-    <main className="pagina pagina--com-nav">
+    <main className="pagina pagina--com-nav pagina--largo">
       <p className="texto-secundario">{ehHoje ? "Treino de hoje" : "Treino do dia"}</p>
       <h1 className="titulo-tela titulo-dia">
         {NOMES_DIAS[dia - 1]}, {dataDoDia(dia)}

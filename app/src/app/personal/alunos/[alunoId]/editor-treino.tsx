@@ -275,13 +275,13 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
         {semanaVazia ? (
           <p className="texto-secundario">{username} ainda não tem treino. Adicione o primeiro exercício.</p>
         ) : exercicios.length === 0 ? (
-          <p className="descanso">Descanso</p>
+          <p className="descanso-vazio">Descanso</p>
         ) : (
           <ol className="lista-exercicios">
             {exercicios.map((e, i) => (
-              <li key={`${dia}-${i}`} className="exercicio">
-                <div className="exercicio__topo">
-                  <strong className="exercicio__nome">{e.nome}</strong>
+              <li key={`${dia}-${i}`} className="exercicio-editor">
+                <div className="exercicio-editor__topo">
+                  <strong className="exercicio-editor__nome">{e.nome}</strong>
                   <details className="menu">
                     <summary aria-label={`Mais ações para ${e.nome}`}>⋯</summary>
                     <div className="menu__conteudo">
@@ -299,14 +299,14 @@ export function EditorTreino({ alunoId, username, semanaInicial, versaoInicial, 
                     </div>
                   </details>
                 </div>
-                <p className="exercicio__series">{formatarSeriesReps(e.series, e.repeticoes)}</p>
-                <p className="exercicio__detalhes">
+                <p className="exercicio-editor__series">{formatarSeriesReps(e.series, e.repeticoes)}</p>
+                <p className="exercicio-editor__detalhes">
                   {[formatarCarga(e.cargaKg) && `Carga ${formatarCarga(e.cargaKg)}`, formatarDescanso(e.descansoSeg) && `Descanso ${formatarDescanso(e.descansoSeg)}`]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
                 {e.observacao && <p className="observacao__texto">{e.observacao.split("\n")[0]}</p>}
-                <div className="exercicio__ordem">
+                <div className="exercicio-editor__ordem">
                   <button
                     type="button"
                     className="botao-icone"

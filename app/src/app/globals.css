@@ -404,6 +404,7 @@ body {
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
   margin-top: 16px;
+  margin-bottom: 24px;
 }
 
 .dia {
@@ -716,8 +717,17 @@ body {
     margin-top: 24px;
   }
 
-  .area-aluno main,
-  .pagina {
+  /* Telas da área do aluno: a barra fica no topo e o conteúdo começa logo abaixo, sem centralizar na tela */
+  .area-aluno > .nav-inferior {
+    order: -1;
+    width: min(100%, 960px);
+  }
+
+  .pagina--com-nav {
+    justify-content: flex-start;
+  }
+
+  .pagina:not(.pagina--largo) {
     max-width: 720px;
   }
 }
@@ -725,12 +735,12 @@ body {
 /* ===== Área do personal ===== */
 
 .pagina--largo {
-  max-width: 880px;
+  max-width: 960px;
 }
 
 .area-personal main,
 .area-personal .pagina {
-  max-width: 880px;
+  max-width: 960px;
 }
 
 .logo--pequeno {
@@ -967,44 +977,44 @@ progress::-moz-progress-bar {
 }
 
 /* Editor de treino */
-.exercicio {
+.exercicio-editor {
   display: grid;
   gap: 8px;
   padding: 16px;
 }
 
-.exercicio__topo {
+.exercicio-editor__topo {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
 
-.exercicio__nome {
+.exercicio-editor__nome {
   font-family: var(--fonte-titulo);
   font-size: 17px;
 }
 
-.exercicio__series {
+.exercicio-editor__series {
   margin: 0;
   color: var(--primary);
   font-family: var(--fonte-titulo);
   font-size: 15px;
 }
 
-.exercicio__detalhes {
+.exercicio-editor__detalhes {
   margin: 0;
   color: var(--muted);
   font-size: 14px;
 }
 
-.exercicio__ordem {
+.exercicio-editor__ordem {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
 }
 
-.descanso {
+.descanso-vazio {
   color: var(--muted);
   margin: 0;
 }
